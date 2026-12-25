@@ -13,7 +13,7 @@ const TEXT = {
     fileBad:'That file could not be played. Try an MP3, WAV or M4A file.',fileOk:'Saved. This file is now the alarm.',
     phones:'Phones and tablets',allowPhones:'Allow control from devices on my WiFi',phoneHelp:'Scan with a phone on the same WiFi. If Windows asks, allow access on private networks.',
     devices:'Connected devices: ',port:'Port',portSaved:'Saved. Close and reopen the app to use the new port.',
-    computer:'This computer',awake:'Keep the computer awake while the timer runs',autostart:'Open when Windows starts',openLog:'Open the problem log folder',tray:'Closing the window keeps the timer running next to the Windows clock. To exit, right-click the fox icon there.',
+    computer:'This computer',awake:'Keep the computer awake while the timer runs',autostart:'Open when Windows starts',openLog:'Open the problem log folder',tray:'“Minimize to tray” and the window’s X keep the timer running next to the Windows clock. Click the fox icon there to come back. “Close app” stops everything.',toTray:'Minimize to tray',quit:'Close app',quitAsk:'Close the app?',quitNote:'The timer will stop, and it will not ring on this computer or on phones.',quitNo:'Keep it open',
     failed:'That did not work. Try again.',ago:' ago',h:' h ',m:' min',
     blocks:['6–9 am','9 am–12','12–3 pm','3–6 pm','6–9 pm','Night']},
   es: {timer:'Reloj',log:'Registro',settings:'Ajustes',offline:'Se perdió la conexión con la computadora. Intentando de nuevo…',soundOn:'🔊 Toca para activar el sonido en este dispositivo',
@@ -30,7 +30,7 @@ const TEXT = {
     fileBad:'No se pudo reproducir ese archivo. Prueba con MP3, WAV o M4A.',fileOk:'Guardado. Este archivo es ahora la alarma.',
     phones:'Teléfonos y tabletas',allowPhones:'Permitir el control desde dispositivos en mi WiFi',phoneHelp:'Escanea con un teléfono en el mismo WiFi. Si Windows pregunta, permite el acceso en redes privadas.',
     devices:'Dispositivos conectados: ',port:'Puerto',portSaved:'Guardado. Cierra y abre la aplicación para usar el nuevo puerto.',
-    computer:'Esta computadora',awake:'Mantener la computadora despierta mientras corre el reloj',autostart:'Abrir al iniciar Windows',openLog:'Abrir la carpeta del registro de problemas',tray:'Al cerrar la ventana, el reloj sigue junto a la hora de Windows. Para salir, haz clic derecho en el zorrito.',
+    computer:'Esta computadora',awake:'Mantener la computadora despierta mientras corre el reloj',autostart:'Abrir al iniciar Windows',openLog:'Abrir la carpeta del registro de problemas',tray:'«Minimizar a la bandeja» y la X de la ventana dejan el reloj funcionando junto a la hora de Windows. Haz clic en el zorrito para volver. «Cerrar la app» detiene todo.',toTray:'Minimizar a la bandeja',quit:'Cerrar la app',quitAsk:'¿Cerrar la app?',quitNote:'El reloj se detendrá y no sonará en esta computadora ni en los teléfonos.',quitNo:'Dejarla abierta',
     failed:'No funcionó. Intenta de nuevo.',ago:'',h:' h ',m:' min',
     blocks:['6–9 am','9 am–12','12–3 pm','3–6 pm','6–9 pm','Noche']}};
 const QUICK = [15, 30, 45, 60], KINDS = ['pee', 'poop', 'both', 'nothing', 'accident'], GOOD = ['pee', 'poop', 'both'];
@@ -76,7 +76,7 @@ function showState(now, before) {
   $('quick').childNodes.forEach(b => b.setAttribute('aria-pressed', b.value == now.minutes));
   $('alarm').hidden = now.status !== 'ringing';
   if (now.status === 'ringing') { $('logDialog').close(); $('clearDialog').close(); if (before?.status !== 'ringing') $('alarmDone').focus(); }
-  document.querySelector('[data-tab=settings]').hidden = $('logTools').hidden = !now.local;
+  document.querySelector('[data-tab=settings]').hidden = $('logTools').hidden = $('appButtons').hidden = !now.local;
   $('soundOn').hidden = now.local || soundReady;
   $('devices').textContent = t('devices') + now.devices;
   if (now.logVersion !== before?.logVersion) loadLog();
@@ -245,6 +245,10 @@ document.querySelectorAll('[data-setting]').forEach(c => c.onchange = act(() => 
 $('volume').onchange = act(async () => { await change({volume: Number($('volume').value)}); await api('sound/test', {}); });
 $('test').onclick = act(() => api('sound/test', {}));
 $('port').onchange = act(async () => { await change({port: Number($('port').value)}); toast(t('portSaved')); });
+$('toTray').onclick = act(() => api('hide', {}));
+$('quit').onclick = act(() => state.status === 'stopped' ? api('quit', {}) : $('quitDialog').showModal());
+$('quitNo').onclick = () => $('quitDialog').close();
+$('quitYes').onclick = act(() => api('quit', {}));
 $('openLog').onclick = act(() => api('open-log', {}));
 $('export').onclick = () => { location.href = '/api/log.csv'; };
 $('clear').onclick = () => $('clearDialog').showModal();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fff8e8">
-<title>Potty Timer</title>
+<title>KDL Potty Timer</title>
 <link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/icon.png">
 <link rel="stylesheet" href="/style.css">
 </head>
@@ -74,6 +74,7 @@
   </div>
 </section>
 </main>
+<footer id="appButtons" hidden><button id="toTray" data-t="toTray"></button><button id="quit" data-t="quit"></button></footer>
 
 <div class="alarm" id="alarm" role="alertdialog" aria-labelledby="alarmTitle" hidden>
   <img src="/fox-go.svg" alt=""><h1 id="alarmTitle" data-t="pottyTime"></h1>
@@ -82,6 +83,7 @@
 </div>
 <dialog id="logDialog"><h2 data-t="how"></h2><div class="kinds" data-kinds="dialog"></div></dialog>
 <dialog id="clearDialog"><h2 data-t="clearAsk"></h2><div class="row"><button id="clearNo" data-t="keep"></button><button class="main" id="clearYes" data-t="clear"></button></div></dialog>
+<dialog id="quitDialog"><h2 data-t="quitAsk"></h2><p class="gap" data-t="quitNote"></p><div class="row gap"><button id="quitNo" data-t="quitNo"></button><button class="main" id="quitYes" data-t="quit"></button></div></dialog>
 <p class="toast" id="toast" role="status" hidden></p>
 <script src="/live.js"></script><script src="/app.js"></script>
 </body>

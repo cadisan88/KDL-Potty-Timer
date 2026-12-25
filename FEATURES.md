@@ -1,4 +1,4 @@
-# Potty Timer: features for version 1
+# KDL Potty Timer: features for version 1
 
 A Windows desktop timer that reminds the family it's potty time. Any phone, tablet or computer on the home WiFi can control it from a browser.
 

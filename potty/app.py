@@ -19,7 +19,8 @@ from .store import data_dir
 from .trace import log, start_log, watch
 
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
-RUN_NAME = "PottyTimer"
+RUN_NAME = "PottyTimer"  # stays the same when the app is renamed
+APP_NAME = "KDL Potty Timer"
 _set_window_pos = ctypes.WinDLL("user32").SetWindowPos
 _set_window_pos.argtypes = [wintypes.HWND, wintypes.HWND] + [ctypes.c_int] * 4 + [wintypes.UINT]
 
@@ -46,6 +47,16 @@ def autostart(enable=None):
             return True
         except FileNotFoundError:
             return False
+
+
+def close_loading_screen():
+    """The packaged program shows splash.png from the first moment (see build.bat)."""
+    try:
+        import pyi_splash  # exists only inside the packaged program
+        if pyi_splash.is_alive():
+            pyi_splash.close()
+    except (ImportError, RuntimeError, OSError):
+        pass
 
 
 class Desktop:
@@ -138,8 +149,15 @@ class Desktop:
         if self.quitting or not self.tray:
             return True
         # Hiding from inside the closing event would block the window's own thread.
-        threading.Thread(target=self.window.hide, daemon=True).start()
+        threading.Thread(target=self.hide, daemon=True).start()
         return False
+
+    def hide(self):
+        self.window.hide()
+
+    def quit_soon(self):
+        """For the Close button: gives the page time to get its answer first."""
+        threading.Timer(0.3, self.quit).start()
 
     def _start_watchdog(self):
         handle = self.window.native.Handle.ToInt64()
@@ -148,6 +166,11 @@ class Desktop:
 
     def quit(self, *_):
         self.quitting = True
+        log.info("Closing the app")
+        # Nothing may stay behind in the background, even if a window refuses to close.
+        last_resort = threading.Timer(8, os._exit, (0,))
+        last_resort.daemon = True
+        last_resort.start()
         if self.tray:
             self.tray.stop()
         for window in (self.kid, self.window):
@@ -159,7 +182,7 @@ class Desktop:
         from PIL import Image
         item = pystray.MenuItem
         do = lambda name: lambda: self.core.command(name)
-        self.tray = pystray.Icon("PottyTimer", Image.open(WEB / "icon.png"), "Potty Timer", pystray.Menu(
+        self.tray = pystray.Icon("PottyTimer", Image.open(WEB / "icon.png"), APP_NAME, pystray.Menu(
             item("Open / Abrir", lambda: self.show(), default=True), pystray.Menu.SEPARATOR,
             item("Start / Iniciar", do("start")), item("Stop / Parar", do("stop")),
             item("Restart / Reiniciar", do("restart")), pystray.Menu.SEPARATOR,
@@ -167,17 +190,20 @@ class Desktop:
         self.tray.run_detached()
 
     def run(self, hidden):
-        self.window = webview.create_window("Potty Timer", f"http://127.0.0.1:{self.port}/", width=480, height=820,
+        self.window = webview.create_window(APP_NAME, f"http://127.0.0.1:{self.port}/", width=480, height=820,
                                             min_size=(360, 560), hidden=hidden, background_color="#FFF8E8")
         self.window.events.closing += self._closing
         self.window.events.before_show += self._start_watchdog
+        self.window.events.loaded += close_loading_screen
+        if hidden:
+            close_loading_screen()
         self.start_tray()
         webview.settings["ALLOW_DOWNLOADS"] = True
         webview.start(private_mode=False, storage_path=str(data_dir() / "browser"))
 
 
 def running_copy(port):
-    """If Potty Timer is already open on this port, bring it to the front."""
+    """If the app is already open on this port, bring it to the front."""
     request = urllib.request.Request(f"http://127.0.0.1:{port}/api/show", b"{}", {"Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(request, timeout=2) as reply:
@@ -208,6 +234,8 @@ def main():
     desktop.port = server.server_port
     desktop.report = start_log(data_dir())
     log.info("Started on port %d", desktop.port)
+    if getattr(sys, "frozen", False) and autostart():
+        autostart(True)  # the program may have been moved or renamed since this was turned on
     threading.Thread(target=server.serve_forever, name="server", daemon=True).start()
     threading.Thread(target=core.run_ticker, name="ticker", daemon=True).start()
     try:

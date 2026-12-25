@@ -127,6 +127,32 @@ class RecordingTest(unittest.TestCase):
         self.assertGreater(max(voice[-RATE:]), 15000)
 
 
+class AppButtonsTest(unittest.TestCase):
+    def test_only_the_computer_can_hide_or_close_the_app(self):
+        from unittest.mock import Mock
+        with tempfile.TemporaryDirectory() as folder:
+            core, desktop = Core(folder, Timer(30, Clock()), lambda what, flags: None), Mock()
+            where = {}
+
+            class TestServer(Server):
+                def finish_request(self, request, client):
+                    super().finish_request(request, (where["address"], client[1]))
+
+            server = TestServer(core, desktop, 0, "127.0.0.1")
+            threading.Thread(target=server.serve_forever, args=(0.05,), daemon=True).start()
+            for address, status, calls in (("192.168.1.50", 403, 0), ("127.0.0.1", 200, 1)):
+                where["address"] = address
+                for path, action in (("/api/hide", desktop.hide), ("/api/quit", desktop.quit_soon)):
+                    c = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
+                    c.request("POST", path, "{}", {"Content-Type": "application/json"})
+                    self.assertEqual(c.getresponse().status, status)
+                    c.close()
+                    self.assertEqual(action.call_count, calls)
+            core.close()
+            server.shutdown()
+            server.server_close()
+
+
 class RobustTest(unittest.TestCase):
     def test_alarm_shows_even_if_windows_cannot_play_sound(self):
         def broken(what, flags):

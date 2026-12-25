@@ -10,6 +10,7 @@ button:hover{filter:brightness(.97)}button:active{transform:translateY(1px)}
 button:disabled{opacity:.45;cursor:default;transform:none}
 :focus-visible{outline:3px solid #2f6db5;outline-offset:2px}
 .main{background:var(--teal);color:#fff}.main:hover{background:var(--teal-dark);filter:none}
+footer{display:flex;gap:10px;max-width:480px;margin:-14px auto 0;padding:0 16px 14px}footer button{flex:1;min-height:44px;background:none;border:1px solid var(--line);color:var(--soft)}
 header{display:flex;align-items:center;gap:6px;max-width:480px;margin:0 auto;padding:10px 16px 0}
 nav{display:flex;gap:4px;flex:1}
 nav button,.lang{background:none;min-height:44px;padding:0 12px}

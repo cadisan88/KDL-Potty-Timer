@@ -221,6 +221,10 @@ class Handler(BaseHTTPRequestHandler):
             self.server.desktop.kid_screen(bool(data.get("open")))
         elif path == "/api/show":
             self.server.desktop.show()
+        elif path == "/api/hide":
+            self.server.desktop.hide()
+        elif path == "/api/quit":
+            self.server.desktop.quit_soon()
         elif path == "/api/open-log":
             self.server.desktop.open_log()
         else:

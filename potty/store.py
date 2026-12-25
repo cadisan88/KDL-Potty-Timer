@@ -12,6 +12,7 @@ DEFAULTS = {"minutes": 30, "volume": 80, "sound": "default", "fileName": "", "po
 
 
 def data_dir():
+    # The folder keeps the first name of the app, so nobody loses their settings and log.
     base = os.environ.get("POTTY_DATA") or Path(os.environ["LOCALAPPDATA"]) / "PottyTimer"
     path = Path(base)
     path.mkdir(parents=True, exist_ok=True)
