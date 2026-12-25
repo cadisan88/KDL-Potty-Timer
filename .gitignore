@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# Built program (made by build.bat)
+build/
+dist/
+*.spec
+
+# Story printouts: finished files, not part of the app
+little-*-goes-potty.pdf
+little-*-goes-potty.pptx
+
+# Logs and personal editor or tool settings
+*.log
+.idea/
+.vscode/
+.claude/

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff8e8">
+<title>Potty Timer</title>
+<link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/icon.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <nav role="tablist">
+    <button role="tab" data-tab="timer" data-t="timer" aria-selected="true"></button>
+    <button role="tab" data-tab="log" data-t="log" aria-selected="false"></button>
+    <button role="tab" data-tab="settings" data-t="settings" aria-selected="false" hidden></button>
+  </nav>
+  <button class="lang" id="lang"></button>
+</header>
+<p class="banner" id="offline" role="alert" data-t="offline" hidden></p>
+<button class="sound-on" id="soundOn" data-t="soundOn" hidden></button>
+
+<main>
+<section id="tab-timer">
+  <div class="dial">
+    <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="left" id="arc" cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="100"/></svg>
+    <div class="clock"><b id="clock" role="timer">--:--</b><span id="status"></span></div>
+  </div>
+  <div class="row"><button class="main" id="startStop"></button><button id="restart" data-t="restart"></button></div>
+  <div class="row gap"><button id="went" data-t="went"></button><button id="kid" data-t="kid"></button></div>
+  <div class="card">
+    <h2 data-t="every"></h2>
+    <div class="row quick" id="quick"></div>
+    <div class="stepper gap"><button id="less" aria-label="-5">−</button><label><input type="number" id="minutes" min="1" max="180" inputmode="numeric"> <span data-t="min"></span></label><button id="more" aria-label="+5">+</button></div>
+  </div>
+</section>
+
+<section id="tab-log" hidden>
+  <div class="card"><h2 data-t="add"></h2><div class="kinds" data-kinds></div></div>
+  <div class="card"><h2 data-t="today"></h2><p class="stars" id="stars"></p><p class="muted" id="last"></p><ul id="entries"></ul></div>
+  <div class="card"><h2 data-t="week"></h2><table><thead><tr><th data-t="when"></th><th class="n" data-t="successes"></th><th class="n" data-t="accidents"></th></tr></thead><tbody id="week"></tbody></table></div>
+  <div class="row gap" id="logTools" hidden><button id="export" data-t="export"></button><button id="clear" data-t="clear"></button></div>
+</section>
+
+<section id="tab-settings" hidden>
+  <div class="card">
+    <h2 data-t="record"></h2>
+    <p class="muted" id="recHelp"></p>
+    <div class="level" id="levelBox" hidden><i id="level"></i></div>
+    <div class="row gap"><button class="main" id="rec"></button></div>
+    <div class="row gap" id="recReview" hidden><button id="recPlay" data-t="listen"></button><button class="main" id="recSave" data-t="useVoice"></button></div>
+  </div>
+  <div class="card">
+    <h2 data-t="sound"></h2>
+    <label class="pick"><input type="radio" name="sound" value="default"><span data-t="soundDefault"></span></label>
+    <label class="pick"><input type="radio" name="sound" value="voice"><span data-t="soundVoice"></span></label>
+    <label class="pick"><input type="radio" name="sound" value="file"><span id="fileName"></span></label>
+    <input type="file" id="file" accept=".mp3,.wav,.m4a,audio/*" hidden>
+    <label class="gap" style="display:block"><span data-t="volume"></span><input type="range" id="volume" min="0" max="100" step="5"></label>
+    <div class="row gap"><button id="test" data-t="test"></button><button id="choose" data-t="choose"></button></div>
+  </div>
+  <div class="card">
+    <h2 data-t="phones"></h2>
+    <label class="pick"><input type="checkbox" data-setting="remote"><span data-t="allowPhones"></span></label>
+    <div id="connect"><img class="qr" id="qr" alt="QR"><p class="address" id="url"></p><p class="muted gap" data-t="phoneHelp"></p><p class="muted gap" id="devices"></p></div>
+    <label class="gap" style="display:block"><span data-t="port"></span> <input type="number" id="port" min="1024" max="65535"></label>
+  </div>
+  <div class="card">
+    <h2 data-t="computer"></h2>
+    <label class="pick"><input type="checkbox" data-setting="awake"><span data-t="awake"></span></label>
+    <label class="pick"><input type="checkbox" data-setting="autostart"><span data-t="autostart"></span></label>
+    <button id="openLog" data-t="openLog"></button>
+    <p class="muted" data-t="tray"></p>
+  </div>
+</section>
+</main>
+
+<div class="alarm" id="alarm" role="alertdialog" aria-labelledby="alarmTitle" hidden>
+  <img src="/fox-go.svg" alt=""><h1 id="alarmTitle" data-t="pottyTime"></h1>
+  <div class="actions"><button class="main" id="alarmDone" data-t="went"></button>
+  <div class="row gap"><button id="snooze" data-t="snooze"></button><button id="alarmStop" data-t="stop"></button><button id="alarmRestart" data-t="restart"></button></div></div>
+</div>
+<dialog id="logDialog"><h2 data-t="how"></h2><div class="kinds" data-kinds="dialog"></div></dialog>
+<dialog id="clearDialog"><h2 data-t="clearAsk"></h2><div class="row"><button id="clearNo" data-t="keep"></button><button class="main" id="clearYes" data-t="clear"></button></div></dialog>
+<p class="toast" id="toast" role="status" hidden></p>
+<script src="/live.js"></script><script src="/app.js"></script>
+</body>
+</html>
