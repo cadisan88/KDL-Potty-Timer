@@ -76,6 +76,13 @@ The desktop app holds the only real timer. Phones display it and send commands, 
 - After We went!, Little Fox celebrates with stars.
 - No controls on this screen that a child could press by accident.
 
+### On a Google Nest Hub
+
+- Little Fox and the countdown, with Stop and Restart. When it rings: "We went!", then pee, poop, both or nothing yet.
+- Rings from the page after one tap on the Hub; otherwise the alarm is cast like music and the page returns afterwards.
+- Never interrupts music, videos or calls by itself. Comes back when the Hub has been idle for 30 seconds.
+- Settings say what is happening, including when the Hub needs a restart. Closing the app clears the Hub.
+
 ## 6. Potty log and stars
 
 - One tap to record: pee, poop, both, nothing or accident. Skipping is allowed.

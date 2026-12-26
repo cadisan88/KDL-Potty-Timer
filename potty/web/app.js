@@ -13,6 +13,9 @@ const TEXT = {
     fileBad:'That file could not be played. Try an MP3, WAV or M4A file.',fileOk:'Saved. This file is now the alarm.',
     phones:'Phones and tablets',allowPhones:'Allow control from devices on my WiFi',phoneHelp:'Scan with a phone on the same WiFi. If Windows asks, allow access on private networks.',
     devices:'Connected devices: ',port:'Port',portSaved:'Saved. Close and reopen the app to use the new port.',
+    nestHelp:'Shows Little Fox, the countdown and big buttons on your Nest Hub. Tap its screen once after it opens, so the alarm can play there.',nestFind:'Find',nestFinding:'Looking…',nestNone:'No Nest Hub found',nestPick:'Choose a Nest Hub',nestOn:'Show the Kid Screen on it',
+    nest:{off:'',remoteOff:'Turn on “Allow control from devices on my WiFi” first.',connecting:'Connecting…',opening:'Opening the Kid Screen…',showing:'✓ On the Nest Hub now',alarm:'The alarm is ringing on the Nest Hub',busy:'The Nest Hub is busy with something else. The Kid Screen will come back when it is free. To replace it now, untick and tick the box.',
+      missing:'The Nest Hub isn’t answering. Is it on, and on this WiFi? Trying again every minute.',stuck:'The Nest Hub isn’t taking commands. Unplug it for 10 seconds and plug it back in. Trying again every minute.',unreachable:'The Nest Hub couldn’t open the page from this computer. Check that Windows Firewall allows KDL Potty Timer, then untick and tick the box.',error:'Something went wrong with the Nest Hub. Trying again in a minute.'},
     computer:'This computer',awake:'Keep the computer awake while the timer runs',autostart:'Open when Windows starts',openLog:'Open the problem log folder',tray:'“Minimize to tray” and the window’s X keep the timer running next to the Windows clock. Click the fox icon there to come back. “Close app” stops everything.',toTray:'Minimize to tray',quit:'Close app',quitAsk:'Close the app?',quitNote:'The timer will stop, and it will not ring on this computer or on phones.',quitNo:'Keep it open',
     failed:'That did not work. Try again.',ago:' ago',h:' h ',m:' min',
     blocks:['6–9 am','9 am–12','12–3 pm','3–6 pm','6–9 pm','Night']},
@@ -30,6 +33,9 @@ const TEXT = {
     fileBad:'No se pudo reproducir ese archivo. Prueba con MP3, WAV o M4A.',fileOk:'Guardado. Este archivo es ahora la alarma.',
     phones:'Teléfonos y tabletas',allowPhones:'Permitir el control desde dispositivos en mi WiFi',phoneHelp:'Escanea con un teléfono en el mismo WiFi. Si Windows pregunta, permite el acceso en redes privadas.',
     devices:'Dispositivos conectados: ',port:'Puerto',portSaved:'Guardado. Cierra y abre la aplicación para usar el nuevo puerto.',
+    nestHelp:'Muestra al zorrito, la cuenta y botones grandes en tu Nest Hub. Toca su pantalla una vez cuando se abra, para que la alarma pueda sonar ahí.',nestFind:'Buscar',nestFinding:'Buscando…',nestNone:'No se encontró ningún Nest Hub',nestPick:'Elige un Nest Hub',nestOn:'Mostrar ahí la pantalla infantil',
+    nest:{off:'',remoteOff:'Primero activa «Permitir control desde dispositivos de mi WiFi».',connecting:'Conectando…',opening:'Abriendo la pantalla infantil…',showing:'✓ Ya está en el Nest Hub',alarm:'La alarma está sonando en el Nest Hub',busy:'El Nest Hub está ocupado con otra cosa. La pantalla infantil volverá cuando esté libre. Para reemplazarlo ya, desmarca y marca la casilla.',
+      missing:'El Nest Hub no responde. ¿Está encendido y en este WiFi? Se intenta de nuevo cada minuto.',stuck:'El Nest Hub no acepta órdenes. Desconéctalo 10 segundos y vuelve a conectarlo. Se intenta de nuevo cada minuto.',unreachable:'El Nest Hub no pudo abrir la página de esta computadora. Revisa que el Firewall de Windows permita KDL Potty Timer; luego desmarca y marca la casilla.',error:'Algo falló con el Nest Hub. Se intenta de nuevo en un minuto.'},
     computer:'Esta computadora',awake:'Mantener la computadora despierta mientras corre el reloj',autostart:'Abrir al iniciar Windows',openLog:'Abrir la carpeta del registro de problemas',tray:'«Minimizar a la bandeja» y la X de la ventana dejan el reloj funcionando junto a la hora de Windows. Haz clic en el zorrito para volver. «Cerrar la app» detiene todo.',toTray:'Minimizar a la bandeja',quit:'Cerrar la app',quitAsk:'¿Cerrar la app?',quitNote:'El reloj se detendrá y no sonará en esta computadora ni en los teléfonos.',quitNo:'Dejarla abierta',
     failed:'No funcionó. Intenta de nuevo.',ago:'',h:' h ',m:' min',
     blocks:['6–9 am','9 am–12','12–3 pm','3–6 pm','6–9 pm','Noche']}};
@@ -79,6 +85,7 @@ function showState(now, before) {
   document.querySelector('[data-tab=settings]').hidden = $('logTools').hidden = $('appButtons').hidden = !now.local;
   $('soundOn').hidden = now.local || soundReady;
   $('devices').textContent = t('devices') + now.devices;
+  $('nestState').textContent = t('nest')[now.nest];
   if (now.logVersion !== before?.logVersion) loadLog();
   if (!now.local && soundReady) { if (now.soundVersion !== loadedSound) loadSound(); ring(); }
   draw();
@@ -182,9 +189,29 @@ async function loadSettings() {
   $('volume').value = settings.volume;
   $('port').value = settings.port;
   $('connect').hidden = !settings.remote;
+  showHubs(settings.nestId ? [{id: settings.nestId, name: settings.nestName}] : []);
   $('url').textContent = settings.url;
   $('qr').src = '/api/qr.svg?' + encodeURIComponent(settings.url);
 }
+function showHubs(hubs) {
+  const first = new Option(t(hubs.length ? 'nestPick' : 'nestNone'), '', false, !settings.nestId);
+  first.disabled = true;
+  if (!hubs.length && !settings.nestId) first.textContent = '—';
+  $('nestPick').replaceChildren(first, ...hubs.map(hub => new Option(hub.name, hub.id, false, hub.id === settings.nestId)));
+  $('nestOn').disabled = !settings.nestId;
+}
+$('nestFind').onclick = act(async () => {
+  $('nestFind').disabled = true;
+  $('nestFind').textContent = t('nestFinding');
+  try {
+    const {found} = await api('nest/find', {});
+    if (!found.length) return toast(t('nestNone'));
+    // One Hub at home: choose it straight away.
+    if (!settings.nestId && found.length === 1) await change({nestName: found[0].name, nestId: found[0].id});
+    showHubs(found.some(hub => hub.id === settings.nestId) || !settings.nestId ? found : [...found, {id: settings.nestId, name: settings.nestName}]);
+  } finally { $('nestFind').disabled = false; $('nestFind').textContent = t('nestFind'); }
+});
+$('nestPick').onchange = act(() => change({nestName: $('nestPick').selectedOptions[0].text, nestId: $('nestPick').value}));
 const change = async values => { try { await api('settings', values); } finally { await loadSettings(); } };
 
 function showRecorder(mode, seconds = 0) {

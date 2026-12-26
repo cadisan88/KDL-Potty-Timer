@@ -14,6 +14,7 @@ import segno
 import webview
 
 from .core import Core
+from .nest import Nest
 from .server import WEB, Server, lan_address
 from .store import data_dir
 from .trace import log, start_log, watch
@@ -66,6 +67,7 @@ class Desktop:
         self.window = self.kid = self.tray = None
         self.quitting = False
         self._kid_lock = threading.Lock()
+        self.nest = Nest(core, self.url)
         core.on_ring, core.on_quiet = self.ring, self.quiet
 
     # -- used by the settings screen ----------------------------------------
@@ -77,7 +79,7 @@ class Desktop:
         return {"volume": s["volume"], "sound": s["sound"], "fileName": s["fileName"],
                 "hasVoice": sounds.has("voice"), "hasFile": sounds.has("file"), "remote": s["remote"],
                 "awake": s["awake"], "autostart": autostart(), "port": s["port"], "activePort": self.port,
-                "url": self.url()}
+                "url": self.url(), "nestOn": s["nestOn"], "nestId": s["nestId"], "nestName": s["nestName"]}
 
     def change(self, data):
         for key, value in data.items():
@@ -87,6 +89,10 @@ class Desktop:
                 self.core.sounds.set_volume(value)
             elif key == "autostart":
                 autostart(value is True)
+            elif key in ("nestOn", "nestId", "nestName"):
+                self.core.settings.set(key, value)
+                if key != "nestName":
+                    self.nest.show_now()
             elif key in ("remote", "awake", "port"):
                 self.core.settings.set(key, value)
             else:
@@ -238,9 +244,11 @@ def main():
         autostart(True)  # the program may have been moved or renamed since this was turned on
     threading.Thread(target=server.serve_forever, name="server", daemon=True).start()
     threading.Thread(target=core.run_ticker, name="ticker", daemon=True).start()
+    desktop.nest.start()
     try:
         desktop.run(hidden="--hidden" in sys.argv)
     finally:
         core.close()
+        desktop.nest.stop()
         server.shutdown()
         log.info("Closed")

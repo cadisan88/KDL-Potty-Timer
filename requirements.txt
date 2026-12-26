@@ -3,3 +3,4 @@ pystray>=0.19
 pillow>=11
 sounddevice>=0.5
 segno>=1.6
+PyChromecast>=14.0

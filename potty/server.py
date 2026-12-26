@@ -15,7 +15,7 @@ WEB = Path(__file__).parent / "web"
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
          ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png"}
 FILES = {f"/{p.name}": p for p in WEB.iterdir() if p.suffix in TYPES}
-FILES["/"], FILES["/kid"] = WEB / "index.html", WEB / "kid.html"
+FILES["/"], FILES["/kid"], FILES["/nest"] = WEB / "index.html", WEB / "kid.html", WEB / "nest.html"
 MAX_JSON, MAX_SOUND = 4096, 12 * 1024 * 1024
 TIMER_COMMANDS = {"/api/start": "start", "/api/stop": "stop", "/api/restart": "restart",
                   "/api/snooze": "snooze", "/api/done": "done"}
@@ -69,6 +69,11 @@ class Handler(BaseHTTPRequestHandler):
     def local(self):
         return ipaddress.ip_address(self.client_address[0]).is_loopback
 
+    @property
+    def is_hub(self):
+        """Google's cast devices name themselves; the same page may also be open in an ordinary browser."""
+        return "CrKey" in self.headers.get("User-Agent", "")
+
     # -- replies ------------------------------------------------------------
     def reply(self, body=b"", kind="application/json", status=200, **headers):
         if not isinstance(body, bytes):
@@ -92,7 +97,7 @@ class Handler(BaseHTTPRequestHandler):
                 log.info("%s %s from %s", self.command, path, "this computer" if self.local else "another device")
             action(path)
             took = time.monotonic() - start
-            if took > 2 and path != "/api/events":
+            if took > 2 and path not in ("/api/events", "/api/nest/find"):
                 log.warning("%s took %.1f s", path, took)
         except HttpError as error:
             self.close_connection = True
@@ -192,6 +197,10 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/time":
             core.command("set_minutes", data.get("minutes"))
             return self.reply({**core.state(), "local": self.local})
+        if path == "/api/nest/sound":
+            if self.is_hub:
+                core.nest_sound(data.get("playing") is True)
+            return self.reply({"ok": True})
         if path == "/api/log":
             return self.reply({"id": core.add_log(data.get("kind"))})
 
@@ -221,6 +230,8 @@ class Handler(BaseHTTPRequestHandler):
             self.server.desktop.kid_screen(bool(data.get("open")))
         elif path == "/api/show":
             self.server.desktop.show()
+        elif path == "/api/nest/find":
+            return self.reply({"found": self.server.desktop.nest.find()})
         elif path == "/api/hide":
             self.server.desktop.hide()
         elif path == "/api/quit":
@@ -243,6 +254,7 @@ class Handler(BaseHTTPRequestHandler):
     def events(self):
         """Live updates (server-sent events). Also re-sent every 10 seconds so screens cannot drift."""
         core, address = self.core, self.client_address[0]
+        on_nest = urlsplit(self.path).query == "nest" and self.is_hub
         self.close_connection = True
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
@@ -250,6 +262,8 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         if not self.local:
             core.device(address, 1)
+        if on_nest:
+            core.nest_page(1)
         try:
             while not core.closing:
                 seen = core.version
@@ -260,6 +274,8 @@ class Handler(BaseHTTPRequestHandler):
                 with core.changed:
                     core.changed.wait_for(lambda: core.version != seen or core.closing, timeout=10)
         finally:
+            if on_nest:
+                core.nest_page(-1)
             if not self.local:
                 core.device(address, -1)
 

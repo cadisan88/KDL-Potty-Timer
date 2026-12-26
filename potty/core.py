@@ -20,6 +20,9 @@ class Core:
         self.version = 0
         self.log_version = 0
         self.closing = self.kid_open = False
+        self.nest_state = "off"
+        self.nest_pages = 0        # Kid Screens open on a Nest Hub right now
+        self.nest_silent = False   # the Hub's page could not play the alarm that is ringing
         self.devices = {}  # remote address -> open live connections
         self.on_ring = self.on_quiet = lambda: None
         self._rang = False
@@ -49,6 +52,7 @@ class Core:
             self._rang = ringing
             if started:
                 log.info("Alarm started")
+                self.nest_silent = False
                 self.sounds.start_alarm()
             elif stopped:
                 self.sounds.stop_alarm()
@@ -72,9 +76,20 @@ class Core:
                 del self.devices[address]
         self.notify()
 
+    def nest_page(self, change):
+        with self.changed:
+            self.nest_pages += change
+        self.notify()
+
+    def nest_sound(self, playing):
+        if not playing and self.timer.status == RINGING:
+            self.nest_silent = True
+            self.notify()
+
     def state(self):
         return {**self.timer.state(), "soundVersion": self.sounds.version, "logVersion": self.log_version,
-                "devices": len(self.devices), "kidOpen": self.kid_open}
+                "devices": len(self.devices), "kidOpen": self.kid_open,
+                "nest": self.nest_state}
 
     def run_ticker(self):
         """Background loop. Also keeps Windows awake, which must always be asked from the same thread."""

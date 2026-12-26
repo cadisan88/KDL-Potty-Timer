@@ -4,11 +4,12 @@ import os
 import sqlite3
 import threading
 import time
+import uuid
 from pathlib import Path
 
 KINDS = ("pee", "poop", "both", "nothing", "accident")
 DEFAULTS = {"minutes": 30, "volume": 80, "sound": "default", "fileName": "", "port": 8765,
-            "remote": True, "awake": True}
+            "remote": True, "awake": True, "nestOn": False, "nestId": "", "nestName": ""}
 
 
 def data_dir():
@@ -20,12 +21,17 @@ def data_dir():
 
 
 def _valid(key, value):
-    if key in ("remote", "awake"):
+    if key in ("remote", "awake", "nestOn"):
         return isinstance(value, bool)
     if key == "sound":
         return value in ("default", "voice", "file")
-    if key == "fileName":
+    if key in ("fileName", "nestName"):
         return isinstance(value, str)
+    if key == "nestId":
+        try:
+            return value == "" or str(uuid.UUID(value)) == value
+        except (ValueError, AttributeError, TypeError):
+            return False
     low, high = {"minutes": (1, 180), "volume": (0, 100), "port": (1024, 65535)}[key]
     return isinstance(value, int) and not isinstance(value, bool) and low <= value <= high
 

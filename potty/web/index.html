@@ -66,6 +66,13 @@
     <label class="gap" style="display:block"><span data-t="port"></span> <input type="number" id="port" min="1024" max="65535"></label>
   </div>
   <div class="card">
+    <h2>Google Nest Hub</h2>
+    <p class="muted" id="nestHelp" data-t="nestHelp"></p>
+    <div class="row gap"><select id="nestPick" aria-label="Google Nest Hub"></select><button id="nestFind" data-t="nestFind"></button></div>
+    <label class="pick"><input type="checkbox" data-setting="nestOn" id="nestOn"><span data-t="nestOn"></span></label>
+    <p class="gap" id="nestState" role="status"></p>
+  </div>
+  <div class="card">
     <h2 data-t="computer"></h2>
     <label class="pick"><input type="checkbox" data-setting="awake"><span data-t="awake"></span></label>
     <label class="pick"><input type="checkbox" data-setting="autostart"><span data-t="autostart"></span></label>

@@ -15,12 +15,12 @@ function secondsLeft() {
   return Math.max(0, state.remaining - (performance.now() - receivedAt) / 1000);
 }
 
-function connect(onOnline) {
+function connect(onOnline, screen = '') {
   let source, lastMessage = 0;
   const open = () => {
     source?.close();
     lastMessage = performance.now();
-    source = new EventSource('/api/events');
+    source = new EventSource('/api/events' + screen);
     source.onmessage = event => { lastMessage = performance.now(); onOnline(true); applyState(JSON.parse(event.data)); };
     source.onerror = () => onOnline(false);
   };

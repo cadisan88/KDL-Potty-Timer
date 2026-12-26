@@ -6,13 +6,26 @@ A potty-time timer for Windows that phones and tablets on the same WiFi can cont
 
 1. Open `dist\KDL Potty Timer\KDL Potty Timer.exe`. Keep the whole `KDL Potty Timer` folder together if you move it.
    To put it on the desktop, right-click the exe and choose Send to > Desktop.
-2. The first time, Windows may ask about network access. Allow **private networks**, or phones can't connect.
+2. The first time, Windows may ask about network access. Allow it, or phones and the Nest Hub can't connect.
+   If your WiFi is marked "Public" in Windows, allow **public networks** too, or change the WiFi to Private.
 3. To record your child, open **Settings > Record your child's voice**.
 4. To connect a phone, scan the code in **Settings > Phones and tablets**, then tap **Turn on sound** on the phone.
 
 **Minimize to tray** and the window's X keep the timer running beside the Windows clock; click the fox icon there to come back.
 **Close app** stops everything, including the background process.
 To leave the kid screen, click ✕ in its corner, press Esc, or click **Close kid screen** in the main window.
+
+## Nest Hub
+
+1. Open **Settings > Google Nest Hub**, press **Find**, and tick **Show the Kid Screen on it**.
+2. Tap the Hub's screen once, so the page may play the alarm. If nobody taps it, the alarm is cast like music
+   instead: the fox disappears while it rings and comes back afterwards.
+
+- The page never replaces music, videos or calls by itself. It returns about 30 seconds after they end.
+- The alarm plays at the Hub's own volume.
+- If Settings says the Hub isn't taking commands, unplug the Hub for 10 seconds.
+- The Hub opens the page through DashCast, a free public page, so starting it needs internet. DashCast's page gets
+  this computer's address on your WiFi, never your log or recordings.
 
 ## Good to know
 

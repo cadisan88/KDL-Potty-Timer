@@ -13,6 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from potty.core import Core
+from potty.nest import Missing, Nest, Stuck
 from potty.server import Server, host_allowed
 from potty.sound import RATE, clean_recording, read_wav, write_wav
 from potty.store import Settings
@@ -127,6 +128,182 @@ class RecordingTest(unittest.TestCase):
         self.assertGreater(max(voice[-RATE:]), 15000)
 
 
+class FakeHub:
+    """A pretend Nest Hub that remembers what it was told to do."""
+    failure = None
+    screen, connected = "idle", True
+
+    @classmethod
+    def connect(cls, wanted):
+        if cls.failure:
+            raise cls.failure
+        return cls.current
+
+    def __init__(self):
+        self.did = []
+
+    def showing(self):
+        return self.screen
+
+    def adopt(self):
+        self.did.append("adopt")
+        self.screen = "page"
+
+    def show(self, url):
+        self.did.append("show")
+        self.screen = "page"
+
+    def play(self, sound, picture):
+        self.did.append("play")
+        self.screen = "alarm"
+
+    def clear_ours(self):
+        if self.screen in ("page", "alarm"):
+            self.did.append("clear")
+            self.screen = "idle"
+
+    def disconnect(self):
+        self.did.append("disconnect")
+
+
+class NestTest(unittest.TestCase):
+    ID = "fca68df5-0b55-4f32-b83b-e32304f6d90f"
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.clock = Clock()
+        self.core = Core(self.temp.name, Timer(1, self.clock), lambda what, flags: None)
+        self.Hub = type("Hub", (FakeHub,), {})
+        self.hub = self.Hub.current = self.Hub()
+        self.nest = Nest(self.core, lambda: "http://192.168.1.2:8765", self.Hub, self.clock)
+        self.core.settings.set("nestId", self.ID)
+        self.core.settings.set("nestOn", True)
+
+    def tearDown(self):
+        self.core.close()
+        self.temp.cleanup()
+
+    def after(self, seconds):
+        self.clock.now += seconds
+        self.nest.step()
+        return self.core.nest_state
+
+    def open_page(self):
+        self.after(0)
+        self.core.nest_page(1)
+        self.assertEqual(self.after(1), "showing")
+        self.hub.did.clear()
+
+    def ring(self):
+        self.core.command("start")
+        self.clock.now += 61
+        self.assertTrue(self.core.timer.tick())
+        self.core.sync()
+
+    def test_shows_page_on_an_idle_hub(self):
+        self.assertEqual(self.after(0), "opening")
+        self.assertEqual(self.hub.did, ["show"])
+        self.core.nest_page(1)
+        self.assertEqual(self.after(1), "showing")
+
+    def test_never_interrupts_music_unless_asked(self):
+        self.hub.screen = "other"
+        self.assertEqual(self.after(0), "busy")
+        self.ring()
+        self.after(10)
+        self.core.command("stop")
+        self.after(1)
+        self.assertEqual(self.hub.did, [])
+        self.nest.show_now()
+        self.after(1)
+        self.assertEqual(self.hub.did, ["show"])
+
+    def test_comes_back_after_music_once_the_hub_is_quiet(self):
+        self.open_page()
+        self.core.nest_page(-1)
+        self.hub.screen = "other"
+        self.assertEqual(self.after(5), "busy")
+        self.hub.screen = "idle"
+        self.after(5)
+        self.after(20)
+        self.assertEqual(self.hub.did, [])
+        self.after(11)
+        self.assertEqual(self.hub.did, ["show"])
+
+    def test_page_that_can_play_rings_by_itself(self):
+        self.open_page()
+        self.ring()
+        self.after(0)
+        self.after(30)
+        self.assertEqual(self.hub.did, [])
+
+    def test_silenced_page_is_replaced_by_cast_sound_then_returns(self):
+        self.open_page()
+        self.ring()
+        self.core.nest_sound(False)
+        self.assertEqual(self.after(0), "alarm")
+        self.core.nest_page(-1)
+        self.after(20)
+        self.assertEqual(self.hub.did, ["play"])
+        self.core.command("done")
+        self.after(1)
+        self.assertEqual(self.hub.did, ["play", "show"])
+        # The next alarm gets a fresh chance to ring from the page.
+        self.core.nest_page(1)
+        self.after(1)
+        self.ring()
+        self.after(10)
+        self.assertEqual(self.hub.did, ["play", "show"])
+
+    def test_alarm_reaches_an_idle_hub_without_the_page(self):
+        self.open_page()
+        self.core.nest_page(-1)
+        self.hub.screen = "idle"
+        self.ring()
+        self.after(0)
+        self.assertEqual(self.hub.did, [])
+        self.after(4)
+        self.assertEqual(self.hub.did, ["play"])
+
+    def test_page_that_cannot_load_is_not_repeated(self):
+        self.after(0)
+        self.assertEqual(self.after(30), "unreachable")
+        self.after(300)
+        self.assertEqual(self.hub.did, ["show", "clear", "disconnect"])
+
+    def test_hub_problems_are_reported_and_retried(self):
+        for failure, state in ((Missing(), "missing"), (Stuck(), "stuck")):
+            self.Hub.failure = failure
+            self.assertEqual(self.after(61), state)
+        self.Hub.failure = None
+        self.assertEqual(self.after(10), "stuck")
+        self.assertEqual(self.after(61), "opening")
+
+    def test_slow_goodbye_is_not_an_error(self):
+        from unittest.mock import Mock
+        from potty.nest import hang_up
+        hang_up(Mock(disconnect=Mock(side_effect=TimeoutError("join", 1))))
+
+    def test_turning_off_clears_the_hub(self):
+        self.open_page()
+        self.core.settings.set("remote", False)
+        self.assertEqual(self.after(1), "remoteOff")
+        self.core.settings.set("nestOn", False)
+        self.assertEqual(self.after(1), "off")
+        self.assertEqual(self.hub.did, ["clear", "disconnect"])
+
+    def test_page_left_by_an_earlier_run_is_adopted(self):
+        self.hub.screen = "other"
+        self.core.nest_page(1)
+        self.assertEqual(self.after(0), "showing")
+        self.assertEqual(self.hub.did, ["adopt"])
+
+    def test_settings_reject_bad_ids(self):
+        for bad in ("x", 5, None, "../../a", self.ID.upper()):
+            with self.assertRaises(ValueError):
+                self.core.settings.set("nestId", bad)
+
+
 class AppButtonsTest(unittest.TestCase):
     def test_only_the_computer_can_hide_or_close_the_app(self):
         from unittest.mock import Mock
@@ -223,6 +400,21 @@ class AppTest(unittest.TestCase):
         self.server.shutdown()
         self.server.server_close()
         self.temp.cleanup()
+
+    def test_only_a_hub_reports_a_silenced_page(self):
+        self.core.command("start")
+        self.core.timer.status = "ringing"
+        self.call("POST", "/api/nest/sound", {"playing": False}, {"User-Agent": "Laptop"})
+        self.assertFalse(self.core.nest_silent)
+        self.call("POST", "/api/nest/sound", {"playing": False}, {"User-Agent": "Chrome CrKey/1.56"})
+        self.assertTrue(self.core.nest_silent)
+
+    def test_hub_page_is_counted_while_it_is_open(self):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        c.request("GET", "/api/events?nest", headers={"User-Agent": "Chrome CrKey/1.56"})
+        c.getresponse().readline()
+        self.assertEqual(self.core.nest_pages, 1)
+        c.close()
 
     def call(self, method, path, body=None, headers=None):
         c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
