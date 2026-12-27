@@ -13,9 +13,9 @@ const TEXT = {
     fileBad:'That file could not be played. Try an MP3, WAV or M4A file.',fileOk:'Saved. This file is now the alarm.',
     phones:'Phones and tablets',allowPhones:'Allow control from devices on my WiFi',phoneHelp:'Scan with a phone on the same WiFi. If Windows asks, allow access on private networks.',
     devices:'Connected devices: ',port:'Port',portSaved:'Saved. Close and reopen the app to use the new port.',
-    nestHelp:'Shows Little Fox, the countdown and big buttons on your Nest Hub. Tap its screen once after it opens, so the alarm can play there.',nestFind:'Find',nestFinding:'Looking…',nestNone:'No Nest Hub found',nestPick:'Choose a Nest Hub',nestOn:'Show the Kid Screen on it',
-    nest:{off:'',remoteOff:'Turn on “Allow control from devices on my WiFi” first.',connecting:'Connecting…',opening:'Opening the Kid Screen…',showing:'✓ On the Nest Hub now',alarm:'The alarm is ringing on the Nest Hub',busy:'The Nest Hub is busy with something else. The Kid Screen will come back when it is free. To replace it now, untick and tick the box.',
-      missing:'The Nest Hub isn’t answering. Is it on, and on this WiFi? Trying again every minute.',stuck:'The Nest Hub isn’t taking commands. Unplug it for 10 seconds and plug it back in. Trying again every minute.',unreachable:'The Nest Hub couldn’t open the page from this computer. Check that Windows Firewall allows KDL Potty Timer, then untick and tick the box.',error:'Something went wrong with the Nest Hub. Trying again in a minute.'},
+    nestHelp:'Shows Little Fox, the countdown and big buttons on your Nest Hub. Tap its screen once after it opens, so the alarm can play there.',nestFind:'Find',nestFinding:'Looking…',nestNone:'No Nest Hub found',nestPick:'Choose a Nest Hub',nestOn:'Show the Kid Screen on it',nestShow:'Show on Nest Hub',nestShown:'✓ On the Nest Hub',nestOpening:'Opening…',nestReplace:'Replace what’s playing?',
+    nest:{off:'',remoteOff:'Turn on “Allow control from devices on my WiFi” first.',connecting:'Connecting…',opening:'Opening the Kid Screen…',showing:'✓ On the Nest Hub now',alarm:'The alarm is ringing on the Nest Hub',busy:'The Nest Hub is busy with something else. The Kid Screen will come back when it is free.',waiting:'The Kid Screen will be back on the Nest Hub in a moment.',
+      missing:'The Nest Hub isn’t answering. Is it on, and on this WiFi? Trying again every minute.',stuck:'The Nest Hub isn’t taking commands. Reboot it in the Google Home app, or unplug it for 10 seconds. Trying again every minute.',unreachable:'The Nest Hub couldn’t open the page from this computer. Check that Windows Firewall allows KDL Potty Timer, then try again.',error:'Something went wrong with the Nest Hub. Trying again in a minute.'},
     computer:'This computer',awake:'Keep the computer awake while the timer runs',autostart:'Open when Windows starts',openLog:'Open the problem log folder',tray:'“Minimize to tray” and the window’s X keep the timer running next to the Windows clock. Click the fox icon there to come back. “Close app” stops everything.',toTray:'Minimize to tray',quit:'Close app',quitAsk:'Close the app?',quitNote:'The timer will stop, and it will not ring on this computer or on phones.',quitNo:'Keep it open',
     failed:'That did not work. Try again.',ago:' ago',h:' h ',m:' min',
     blocks:['6–9 am','9 am–12','12–3 pm','3–6 pm','6–9 pm','Night']},
@@ -33,9 +33,9 @@ const TEXT = {
     fileBad:'No se pudo reproducir ese archivo. Prueba con MP3, WAV o M4A.',fileOk:'Guardado. Este archivo es ahora la alarma.',
     phones:'Teléfonos y tabletas',allowPhones:'Permitir el control desde dispositivos en mi WiFi',phoneHelp:'Escanea con un teléfono en el mismo WiFi. Si Windows pregunta, permite el acceso en redes privadas.',
     devices:'Dispositivos conectados: ',port:'Puerto',portSaved:'Guardado. Cierra y abre la aplicación para usar el nuevo puerto.',
-    nestHelp:'Muestra al zorrito, la cuenta y botones grandes en tu Nest Hub. Toca su pantalla una vez cuando se abra, para que la alarma pueda sonar ahí.',nestFind:'Buscar',nestFinding:'Buscando…',nestNone:'No se encontró ningún Nest Hub',nestPick:'Elige un Nest Hub',nestOn:'Mostrar ahí la pantalla infantil',
-    nest:{off:'',remoteOff:'Primero activa «Permitir control desde dispositivos de mi WiFi».',connecting:'Conectando…',opening:'Abriendo la pantalla infantil…',showing:'✓ Ya está en el Nest Hub',alarm:'La alarma está sonando en el Nest Hub',busy:'El Nest Hub está ocupado con otra cosa. La pantalla infantil volverá cuando esté libre. Para reemplazarlo ya, desmarca y marca la casilla.',
-      missing:'El Nest Hub no responde. ¿Está encendido y en este WiFi? Se intenta de nuevo cada minuto.',stuck:'El Nest Hub no acepta órdenes. Desconéctalo 10 segundos y vuelve a conectarlo. Se intenta de nuevo cada minuto.',unreachable:'El Nest Hub no pudo abrir la página de esta computadora. Revisa que el Firewall de Windows permita KDL Potty Timer; luego desmarca y marca la casilla.',error:'Algo falló con el Nest Hub. Se intenta de nuevo en un minuto.'},
+    nestHelp:'Muestra al zorrito, la cuenta y botones grandes en tu Nest Hub. Toca su pantalla una vez cuando se abra, para que la alarma pueda sonar ahí.',nestFind:'Buscar',nestFinding:'Buscando…',nestNone:'No se encontró ningún Nest Hub',nestPick:'Elige un Nest Hub',nestOn:'Mostrar ahí la pantalla infantil',nestShow:'Mostrar en el Nest Hub',nestShown:'✓ En el Nest Hub',nestOpening:'Abriendo…',nestReplace:'¿Reemplazar lo que suena?',
+    nest:{off:'',remoteOff:'Primero activa «Permitir control desde dispositivos de mi WiFi».',connecting:'Conectando…',opening:'Abriendo la pantalla infantil…',showing:'✓ Ya está en el Nest Hub',alarm:'La alarma está sonando en el Nest Hub',busy:'El Nest Hub está ocupado con otra cosa. La pantalla infantil volverá cuando esté libre.',waiting:'La pantalla infantil volverá al Nest Hub en un momento.',
+      missing:'El Nest Hub no responde. ¿Está encendido y en este WiFi? Se intenta de nuevo cada minuto.',stuck:'El Nest Hub no acepta órdenes. Reinícialo en la app Google Home o desconéctalo 10 segundos. Se intenta de nuevo cada minuto.',unreachable:'El Nest Hub no pudo abrir la página de esta computadora. Revisa que el Firewall de Windows permita KDL Potty Timer e intenta de nuevo.',error:'Algo falló con el Nest Hub. Se intenta de nuevo en un minuto.'},
     computer:'Esta computadora',awake:'Mantener la computadora despierta mientras corre el reloj',autostart:'Abrir al iniciar Windows',openLog:'Abrir la carpeta del registro de problemas',tray:'«Minimizar a la bandeja» y la X de la ventana dejan el reloj funcionando junto a la hora de Windows. Haz clic en el zorrito para volver. «Cerrar la app» detiene todo.',toTray:'Minimizar a la bandeja',quit:'Cerrar la app',quitAsk:'¿Cerrar la app?',quitNote:'El reloj se detendrá y no sonará en esta computadora ni en los teléfonos.',quitNo:'Dejarla abierta',
     failed:'No funcionó. Intenta de nuevo.',ago:'',h:' h ',m:' min',
     blocks:['6–9 am','9 am–12','12–3 pm','3–6 pm','6–9 pm','Noche']}};
@@ -86,10 +86,36 @@ function showState(now, before) {
   $('soundOn').hidden = now.local || soundReady;
   $('devices').textContent = t('devices') + now.devices;
   $('nestState').textContent = t('nest')[now.nest];
+  showNest();
   if (now.logVersion !== before?.logVersion) loadLog();
   if (!now.local && soundReady) { if (now.soundVersion !== loadedSound) loadSound(); ring(); }
   draw();
 }
+
+// "Show on Nest Hub". If the Hub is playing something, a second tap within 5 seconds confirms replacing it.
+let replaceAskedAt = 0;
+function showNest() {
+  const now = state.nest, opening = now === 'connecting' || now === 'opening', shown = now === 'showing';
+  if (now !== 'busy') replaceAskedAt = 0;
+  $('nestBox').hidden = now === 'off' || now === 'remoteOff';
+  $('nestShow').disabled = opening || shown || now === 'alarm';
+  $('nestShow').classList.toggle('main', replaceAskedAt > 0);
+  $('nestShow').textContent = t(shown ? 'nestShown' : opening ? 'nestOpening' : replaceAskedAt ? 'nestReplace' : 'nestShow');
+  $('nestWhy').textContent = shown || opening ? '' : t('nest')[now];
+}
+$('nestShow').onclick = act(async () => {
+  const waited = performance.now() - replaceAskedAt;
+  if (state.nest === 'busy' && !replaceAskedAt) {
+    const asked = replaceAskedAt = performance.now();
+    setTimeout(() => { if (replaceAskedAt === asked) { replaceAskedAt = 0; showNest(); } }, 5000);
+    return showNest();
+  }
+  if (replaceAskedAt && waited < 500) return;  // an accidental double tap is not a yes
+  const replace = replaceAskedAt > 0;
+  replaceAskedAt = 0;
+  showNest();
+  await api('nest/show', {replace});
+});
 
 const setMinutes = async value => {
   const minutes = Math.min(180, Math.max(1, Math.round(Number(value)) || 30));

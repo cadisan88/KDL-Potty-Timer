@@ -61,10 +61,12 @@ The desktop app holds the only real timer. Phones display it and send commands, 
 | GET | `/kid` | Kid screen |
 | GET | `/api/state` | Status, remaining time and last time set |
 | GET | `/api/events` | Live updates |
+| GET | `/api/qr.svg` | QR code of the remote control page |
 | GET | `/api/sound` | Current alarm sound |
 | POST | `/api/start`, `/api/stop`, `/api/restart` | Control the timer |
 | POST | `/api/time` | Set the time in minutes |
 | POST | `/api/snooze`, `/api/done` | Respond to the alarm |
+| POST | `/api/nest/show` | Show the Kid Screen on the chosen Nest Hub |
 | GET, POST | `/api/log` | Read or add potty log entries |
 | DELETE | `/api/log/{id}` | Undo an entry |
 
@@ -79,8 +81,12 @@ The desktop app holds the only real timer. Phones display it and send commands, 
 ### On a Google Nest Hub
 
 - Little Fox and the countdown, with Stop and Restart. When it rings: "We went!", then pee, poop, both or nothing yet.
+- Quick buttons: 15, 30, 45 and 60 minutes. While it rings, they answer the alarm and start the new time at once.
+- A small corner button shows the QR code for the phone controls. It closes with a tap, after a minute, or when it rings.
 - Rings from the page after one tap on the Hub; otherwise the alarm is cast like music and the page returns afterwards.
 - Never interrupts music, videos or calls by itself. Comes back when the Hub has been idle for 30 seconds.
+- **Show on Nest Hub** on the Timer tab, on the computer and phones, once a Hub is chosen and turned on. It brings the
+  page back at once and asks for a second tap before replacing something else. Choosing the Hub stays on the computer.
 - Settings say what is happening, including when the Hub needs a restart. Closing the app clears the Hub.
 
 ## 6. Potty log and stars

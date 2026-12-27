@@ -170,8 +170,7 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/settings":
             self.only_local()
             self.reply(self.server.desktop.settings())
-        elif path == "/api/qr.svg":
-            self.only_local()
+        elif path == "/api/qr.svg":  # only holds the address this device is already using
             self.reply(self.server.desktop.qr(), "image/svg+xml")
         elif path == "/api/record":
             self.only_local()
@@ -200,6 +199,9 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/nest/sound":
             if self.is_hub:
                 core.nest_sound(data.get("playing") is True)
+            return self.reply({"ok": True})
+        if path == "/api/nest/show":
+            self.server.desktop.nest.ask(data.get("replace") is True)
             return self.reply({"ok": True})
         if path == "/api/log":
             return self.reply({"id": core.add_log(data.get("kind"))})

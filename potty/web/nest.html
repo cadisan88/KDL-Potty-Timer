@@ -26,6 +26,17 @@ button small{display:block;font-size:.62em;font-weight:500;margin-top:.5vh}
 button:active{transform:scale(.97)}
 .main{background:#1d7d77;color:#fff}
 .row{display:flex;gap:1.6vw}
+#times button{min-height:12vh;border-radius:2.5vh;font-size:5vh;padding:0}
+#times small{display:inline;font-size:.55em;margin-left:.25em}
+#times [aria-pressed=true]{background:#4a2f20;color:#fff}
+#phone{position:fixed;left:1.5vh;bottom:1.5vh;flex:none;width:12vh;min-height:12vh;border-radius:2.5vh;padding:2.6vh}
+#phone svg{position:static;display:block;transform:none}
+.ringing #phone,.yay #phone{display:none}
+dialog{border:0;border-radius:4vh;padding:3vh 4vh;background:#fff;color:inherit;text-align:center;font-size:3.6vh;font-weight:600;line-height:1.3}
+dialog::backdrop{background:#4a2f20cc}
+dialog img{display:block;height:58vh;margin:0 auto 1vh}
+dialog p{margin:0 0 1vh}
+#address{font-weight:400;font-variant-numeric:tabular-nums}
 #went{min-height:24vh;font-size:7.4vh}
 .ringing{background:#ffd98a}.ringing svg,.yay svg{opacity:0}
 .ringing #fox{height:96%;animation:wiggle .45s ease-in-out infinite alternate}
@@ -44,12 +55,15 @@ button:active{transform:scale(.97)}
   <h1 id="words" hidden></h1>
   <button id="went" class="main" hidden>We went!<small>¡Ya fuimos!</small></button>
   <div class="row" id="controls"><button id="startStop" class="main"></button><button id="restart">Restart<small>Reiniciar</small></button></div>
+  <div class="row" id="times" role="group" aria-label="Minutes / Minutos"></div>
   <div id="kinds" hidden>
     <div class="row"><button data-kind="pee">Pee<small>Pipí</small></button><button data-kind="poop">Poop<small>Popó</small></button></div>
     <div class="row" style="margin-top:2.6vh"><button data-kind="both">Both<small>Ambos</small></button><button data-kind="nothing">Nothing yet<small>Nada todavía</small></button></div>
   </div>
   <p id="sound">Tap once to turn on sound<br>Toca una vez para activar el sonido</p>
 </aside>
+<button id="phone" aria-label="Use a phone / Usar un teléfono"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M2 2h8v8H2zm2 2v4h4V4zM14 2h8v8h-8zm2 2v4h4V4zM2 14h8v8H2zm2 2v4h4v-4zM14 14h3v3h-3zM19 14h3v3h-3zM16.5 16.5h3v3h-3zM14 19h3v3h-3zM19 19h3v3h-3z"/></svg></button>
+<dialog id="qr" aria-label="QR"><img alt="QR"><p>Scan with a phone on this WiFi<br>Escanea con un teléfono en este WiFi</p><p id="address"></p></dialog>
 <p id="lost" hidden>Lost connection to the computer / Sin conexión con la computadora</p>
 <script src="/live.js"></script>
 <script>
@@ -88,12 +102,13 @@ function draw() {
   else if (yay) two($('words'), 'I did it!', '¡Lo logré!');
   $('went').hidden = !ringing;
   $('kinds').hidden = !yay;
-  $('controls').hidden = Boolean(yay);
+  $('controls').hidden = $('times').hidden = Boolean(yay);
+  $('times').childNodes.forEach(button => button.setAttribute('aria-pressed', button.value == state.minutes));
   $('sound').hidden = touched || ringing || yay;
   if (state.status === 'stopped') two($('startStop'), 'Start', 'Iniciar'); else two($('startStop'), 'Stop', 'Parar');
 }
 stateListeners.push(now => {
-  if (now.status === 'ringing') { clearTimeout(asking); asking = 0; ring(); } else audio.pause();
+  if (now.status === 'ringing') { clearTimeout(asking); asking = 0; $('qr').close(); ring(); } else audio.pause();
   draw();
 });
 setInterval(() => {
@@ -107,7 +122,32 @@ connect(online => $('lost').hidden = online, '?nest');
 $('startStop').onclick = () => command(state?.status === 'stopped' ? 'start' : 'stop');
 $('restart').onclick = () => command('restart');
 $('went').onclick = async () => { asking = setTimeout(stopAsking, 30000); await command('done'); };
+// Another time. While it rings this also answers the alarm, so the new countdown starts at once.
+[15, 30, 45, 60].forEach(minutes => {
+  const button = document.createElement('button');
+  button.value = minutes;
+  two(button, minutes, 'min');
+  button.onclick = async () => {
+    const ringing = state?.status === 'ringing';
+    try {
+      const reply = await post('time', {minutes});
+      if (ringing) await command('restart'); else applyState(await reply.json());
+    } catch { /* the banner shows a lost connection */ }
+  };
+  $('times').append(button);
+});
 document.querySelectorAll('[data-kind]').forEach(button => button.onclick = () => { post('log', {kind: button.dataset.kind}).catch(() => {}); stopAsking(); });
+
+// ---- QR code to open the controls on a phone. Closes with a tap, by itself after a minute, or when it rings.
+let qrTimer = 0;
+$('phone').onclick = () => {
+  $('qr').querySelector('img').src = '/api/qr.svg?' + Date.now();
+  $('address').textContent = location.origin;
+  $('qr').showModal();
+  clearTimeout(qrTimer);
+  qrTimer = setTimeout(() => $('qr').close(), 60000);
+};
+$('qr').onclick = () => $('qr').close();
 
 // ---- Staying on screen: the Hub closes a page about 10 minutes after its last media, so load a tiny picture
 // into a hidden player every 9. Its invisible touch layer has to go, or taps never reach our buttons.

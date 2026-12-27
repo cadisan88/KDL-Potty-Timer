@@ -7,6 +7,7 @@ import sys
 import tempfile
 import threading
 import time
+import types
 import unittest
 import winsound
 from pathlib import Path
@@ -229,6 +230,55 @@ class NestTest(unittest.TestCase):
         self.assertEqual(self.hub.did, [])
         self.after(11)
         self.assertEqual(self.hub.did, ["show"])
+
+    def test_button_brings_the_page_back_without_waiting(self):
+        self.open_page()
+        self.core.nest_page(-1)
+        self.hub.screen = "idle"
+        self.assertEqual(self.after(5), "waiting")
+        self.nest.ask(False)
+        self.after(0)
+        self.assertEqual(self.hub.did, ["show"])
+
+    def test_button_replaces_music_only_when_confirmed(self):
+        self.Hub.failure = Missing()
+        self.assertEqual(self.after(0), "missing")
+        self.Hub.failure, self.hub.screen = None, "other"  # the Hub turns out to be playing something
+        self.nest.ask(False)
+        self.assertEqual(self.after(1), "busy")
+        self.after(5)
+        self.assertEqual(self.hub.did, [])
+        self.nest.ask(True)
+        self.after(0)
+        self.assertEqual(self.hub.did, ["show"])
+
+    def test_button_never_reloads_the_page_or_cuts_off_the_alarm(self):
+        self.open_page()
+        self.nest.ask(True)
+        self.after(1)
+        self.assertEqual(self.hub.did, [])
+        self.core.nest_page(-1)
+        self.hub.screen = "other"
+        self.assertEqual(self.after(1), "busy")
+        self.ring()
+        self.nest.ask(True)
+        self.after(1)
+        self.core.command("stop")
+        self.assertEqual(self.after(1), "busy")
+        self.assertEqual(self.hub.did, [])
+
+    def test_button_retries_at_once_after_a_problem(self):
+        self.after(0)
+        self.assertEqual(self.after(30), "unreachable")
+        self.nest.ask(False)
+        self.assertEqual(self.after(1), "opening")
+
+    def test_button_needs_the_setting(self):
+        self.core.settings.set("nestOn", False)
+        self.after(0)
+        with self.assertRaises(ValueError):
+            self.nest.ask(True)
+        self.assertEqual(self.hub.did, [])
 
     def test_page_that_can_play_rings_by_itself(self):
         self.open_page()
@@ -475,13 +525,34 @@ class AppTest(unittest.TestCase):
         self.assertGreater(len(read_wav(data)[1]), RATE)
 
     def test_remote_cannot_reach_private_things(self):
-        for path in ("/api/settings", "/api/log.csv", "/api/qr.svg", "/api/record"):
+        for path in ("/api/settings", "/api/log.csv", "/api/record"):
             self.assertEqual(self.call("GET", path)[0], 403, path)
         for path in ("/api/settings", "/api/sound/test", "/api/record/start", "/api/record/save", "/api/log/clear",
                      "/api/kid", "/api/show"):
             self.assertEqual(self.post(path)[0], 403, path)
         self.assertEqual(self.call("POST", "/api/sound/file", b"x", {"Content-Type": "audio/wav"})[0], 403)
         self.assertEqual(self.call("GET", "/../store.py")[0], 404)
+
+    def test_phone_can_show_the_kid_screen_but_not_set_up_the_hub(self):
+        asked = []
+        self.server.desktop = types.SimpleNamespace(nest=types.SimpleNamespace(ask=asked.append))
+        self.assertEqual(self.post("/api/nest/show")[0], 200)
+        self.assertEqual(self.post("/api/nest/show", {"replace": True})[0], 200)
+        self.assertEqual(asked, [False, True])
+        self.assertEqual(self.post("/api/nest/find")[0], 403)
+        self.assertEqual(self.post("/api/settings", {"nestOn": False})[0], 403)
+
+    def test_qr_code_opens_on_the_hub(self):
+        self.server.desktop = types.SimpleNamespace(qr=lambda: b"<svg/>")
+        self.assertEqual(self.call("GET", "/api/qr.svg"), (200, b"<svg/>"))
+
+    def test_other_time_while_ringing_starts_it_at_once(self):
+        """What the Hub's time buttons send."""
+        self.ring()
+        self.assertEqual(self.post("/api/time", {"minutes": 15})[1]["status"], "ringing")
+        state = self.post("/api/restart")[1]
+        self.assertEqual((state["status"], state["remaining"], state["doneCount"]), ("running", 900, 0))
+        self.assertEqual(self.played[-1], (None, 0))
 
     def test_outsiders_and_other_websites_are_refused(self):
         self.assertEqual(self.post("/api/start", Origin="http://evil.example")[0], 403)

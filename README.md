@@ -21,9 +21,14 @@ To leave the kid screen, click ✕ in its corner, press Esc, or click **Close ki
 2. Tap the Hub's screen once, so the page may play the alarm. If nobody taps it, the alarm is cast like music
    instead: the fox disappears while it rings and comes back afterwards.
 
+- **15, 30, 45, 60 min** change the time, as in the app. While it rings, they also stop the alarm and start counting.
+- The small button in the corner shows a QR code that opens the controls on a phone.
 - The page never replaces music, videos or calls by itself. It returns about 30 seconds after they end.
+- To bring it back sooner, press **Show on Nest Hub** on the Timer tab, on the computer or a phone. If something is
+  playing there, press it again to replace it.
 - The alarm plays at the Hub's own volume.
-- If Settings says the Hub isn't taking commands, unplug the Hub for 10 seconds.
+- If Settings says the Hub isn't taking commands, reboot it in the Google Home app
+  (its settings > More > Reboot) or unplug it for 10 seconds.
 - The Hub opens the page through DashCast, a free public page, so starting it needs internet. DashCast's page gets
   this computer's address on your WiFi, never your log or recordings.
 

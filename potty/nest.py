@@ -131,6 +131,7 @@ class Nest:
         self._core, self._url, self._Hub, self._clock = core, url, hub, clock
         self._hub = self._wanted = None
         self._force = False       # the grown-up just asked for it, so whatever is on the Hub may be replaced
+        self._asked = False       # someone pressed the button: try now, but leave music, videos and calls alone
         self._retry_at = self._shown_at = 0
         self._loaded = False      # has the page connected since we last showed it?
         self._idle_since = self._ringing_since = self._lost_since = None
@@ -142,6 +143,20 @@ class Nest:
 
     def show_now(self):
         self._force = True
+        self._core.notify()
+
+    def ask(self, replace):
+        """The "Show on Nest Hub" button, on any device. Only `replace` may end what is playing there."""
+        state = self._core.nest_state
+        if state in ("off", "remoteOff"):
+            raise ValueError("the Nest Hub is not turned on in the settings")
+        # Reloading an open page would silence it until the next tap, and nothing may cut off the alarm.
+        if self._core.timer.status == RINGING or state in ("showing", "opening", "connecting", "alarm"):
+            return
+        if replace:
+            self._force = True
+        else:
+            self._asked = True
         self._core.notify()
 
     # -- background loop --------------------------------------------------------
@@ -202,7 +217,8 @@ class Nest:
         if not wanted:
             self._force = False
             return self._state("remoteOff" if settings["nestOn"] and settings["nestId"] else "off")
-        if self._force:
+        asked, self._asked = self._asked, False
+        if self._force or asked:
             self._retry_at = 0
         if now < self._retry_at:
             return
@@ -230,6 +246,8 @@ class Nest:
             showing = self._hub.showing()
         if showing != "idle":
             self._idle_since = None
+        elif asked:
+            self._idle_since = now - QUIET_BEFORE
         elif self._idle_since is None:
             self._idle_since = now
         self._loaded = self._loaded or (connected and showing == "page")
@@ -265,7 +283,7 @@ class Nest:
         elif showing == "other" and not self._force:
             return self._state("busy")
         elif showing == "idle" and not self._force and now - self._idle_since < QUIET_BEFORE:
-            return
+            return self._state("waiting")
         self._state("opening")
         self._force = self._loaded = False
         self._hub.show(self._url() + "/nest")
