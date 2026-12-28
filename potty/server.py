@@ -7,8 +7,9 @@ import sys
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qsl, unquote, urlsplit
 
+from . import character
 from .trace import log
 
 WEB = Path(__file__).parent / "web"
@@ -155,6 +156,8 @@ class Handler(BaseHTTPRequestHandler):
         core = self.core
         if path in FILES:
             self.reply(FILES[path].read_bytes(), TYPES[FILES[path].suffix])
+        elif path.startswith("/character/") and path.endswith(".svg"):
+            self.picture(path[len("/character/"):-len(".svg")])
         elif path == "/api/state":
             self.reply({**core.state(), "local": self.local})
         elif path == "/api/events":
@@ -177,6 +180,16 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(core.sounds.recorder.status())
         else:
             raise HttpError(404, "not found")
+
+    def picture(self, pose):
+        """The character in one pose: the saved look, or the complete look named in the query."""
+        if pose not in character.POSES:
+            raise HttpError(404, "not found")
+        query = urlsplit(self.path).query
+        look = dict(parse_qsl(query)) if query else self.core.settings["character"]
+        if not character.valid(look):
+            raise HttpError(400, "bad look")
+        self.reply(character.draw(pose, look).encode(), "image/svg+xml")
 
     def post(self, path):
         core = self.core

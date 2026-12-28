@@ -89,7 +89,7 @@ class Core:
     def state(self):
         return {**self.timer.state(), "soundVersion": self.sounds.version, "logVersion": self.log_version,
                 "devices": len(self.devices), "kidOpen": self.kid_open,
-                "nest": self.nest_state}
+                "nest": self.nest_state, "character": self.settings["character"]}
 
     def run_ticker(self):
         """Background loop. Also keeps Windows awake, which must always be asked from the same thread."""

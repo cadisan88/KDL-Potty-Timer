@@ -15,6 +15,19 @@ function secondsLeft() {
   return Math.max(0, state.remaining - (performance.now() - receivedAt) / 1000);
 }
 
+// The character's picture. The address holds the whole look, so it changes whenever the look does.
+const characterSrc = (pose, look) => '/character/' + pose + '.svg?' + new URLSearchParams(look);
+function showCharacter(img, pose, look) {
+  const src = characterSrc(pose, look);
+  if (img.getAttribute('src') !== src) img.src = src;
+}
+// Fetch every pose ahead of time, so the picture is there the moment it is needed.
+let ahead = [];
+stateListeners.push(now => {
+  if (ahead[0]?.getAttribute('src') === characterSrc('wait', now.character)) return;
+  ahead = ['wait', 'go', 'yay'].map(pose => { const img = new Image(); showCharacter(img, pose, now.character); return img; });
+});
+
 function connect(onOnline, screen = '') {
   let source, lastMessage = 0;
   const open = () => {

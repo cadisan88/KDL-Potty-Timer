@@ -44,6 +44,10 @@
 </section>
 
 <section id="tab-settings" hidden>
+  <div class="card" id="lookCard">
+    <h2 data-t="character"></h2>
+    <div class="preview"><img alt=""><img alt=""><img alt=""></div>
+  </div>
   <div class="card">
     <h2 data-t="record"></h2>
     <p class="muted" id="recHelp"></p>
@@ -85,7 +89,7 @@
 <footer id="appButtons" hidden><button id="toTray" data-t="toTray"></button><button id="quit" data-t="quit"></button></footer>
 
 <div class="alarm" id="alarm" role="alertdialog" aria-labelledby="alarmTitle" hidden>
-  <img src="/fox-go.svg" alt=""><h1 id="alarmTitle" data-t="pottyTime"></h1>
+  <img id="character" alt=""><h1 id="alarmTitle" data-t="pottyTime"></h1>
   <div class="actions"><button class="main" id="alarmDone" data-t="went"></button>
   <div class="row gap"><button id="snooze" data-t="snooze"></button><button id="alarmStop" data-t="stop"></button><button id="alarmRestart" data-t="restart"></button></div></div>
 </div>

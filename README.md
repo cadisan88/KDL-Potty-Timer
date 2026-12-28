@@ -15,11 +15,17 @@ A potty-time timer for Windows that phones and tablets on the same WiFi can cont
 **Close app** stops everything, including the background process.
 To leave the kid screen, click ✕ in its corner, press Esc, or click **Close kid screen** in the main window.
 
+## Character
+
+In **Settings > Character** choose a fox, bear, bunny, penguin, dog or cat, girl or boy, the clothes, what goes on the
+head, glasses, a bow and their colours. Each tap is saved, and every open screen (the alarm, the kid screen, phones and
+the Nest Hub) changes right away. Only the computer can change it. The app's own icon stays a fox.
+
 ## Nest Hub
 
 1. Open **Settings > Google Nest Hub**, press **Find**, and tick **Show the Kid Screen on it**.
 2. Tap the Hub's screen once, so the page may play the alarm. If nobody taps it, the alarm is cast like music
-   instead: the fox disappears while it rings and comes back afterwards.
+   instead: the character disappears while it rings and comes back afterwards.
 
 - **15, 30, 45, 60 min** change the time, as in the app. While it rings, they also stop the alarm and start counting.
 - The small button in the corner shows a QR code that opens the controls on a phone.

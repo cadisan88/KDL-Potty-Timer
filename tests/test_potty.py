@@ -3,6 +3,7 @@ import http.client
 import json
 import logging
 import math
+import re
 import sys
 import tempfile
 import threading
@@ -11,8 +12,11 @@ import types
 import unittest
 import winsound
 from pathlib import Path
+from urllib.parse import urlencode
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
+from potty import character
+from potty.app import Desktop
 from potty.core import Core
 from potty.nest import Missing, Nest, Stuck
 from potty.server import Server, host_allowed
@@ -580,6 +584,32 @@ class AppTest(unittest.TestCase):
         self.post("/api/log/clear")
         self.assertEqual(self.call("GET", "/api/log")[1], [])
 
+    def test_phone_sees_the_character_but_cannot_change_it(self):
+        status, svg = self.call("GET", "/character/go.svg")
+        self.assertEqual(status, 200)
+        self.assertEqual(svg, character.draw("go", character.DEFAULT).encode())
+        other = {**character.DEFAULT, "animal": "bear"}
+        self.assertEqual(self.call("GET", "/character/yay.svg?" + urlencode(other)),
+                         (200, character.draw("yay", other).encode()))
+        self.assertEqual(self.post("/api/settings", {"character": other})[0], 403)
+        self.assertEqual(self.core.state()["character"], character.DEFAULT)
+
+    def test_character_address_is_checked(self):
+        for path in ("/character/nap.svg", "/character/.svg", "/fox-go.svg"):
+            self.assertEqual(self.call("GET", path)[0], 404, path)
+        for query in ("animal=bear", "nonsense", urlencode({**character.DEFAULT, "animal": "cow"})):
+            self.assertEqual(self.call("GET", "/character/go.svg?" + query)[0], 400, query)
+
+    def test_computer_changes_the_character_on_every_screen(self):
+        self.server.desktop = Desktop(self.core)
+        self.address = "127.0.0.1"
+        other = {**character.DEFAULT, "animal": "cat", "gender": "boy"}
+        self.assertEqual(self.post("/api/settings", {"character": other})[0], 200)
+        self.assertEqual(self.call("GET", "/api/state")[1]["character"], other)
+        self.assertEqual(self.call("GET", "/character/wait.svg")[1], character.draw("wait", other).encode())
+        self.assertEqual(self.post("/api/settings", {"character": {"animal": "cat"}})[0], 400)
+        self.assertEqual(self.core.settings["character"], other)
+
     def test_sound_choice_survives_and_falls_back(self):
         self.address = "127.0.0.1"
         path = Path(self.temp.name) / "in.wav"
@@ -623,6 +653,32 @@ class SmallTest(unittest.TestCase):
                 Path(folder, "settings.json").write_text(text)
                 self.assertEqual(Settings(folder)["minutes"], 30)
             self.assertEqual(Settings(folder)["volume"], 20)
+
+
+class CharacterSettingTest(unittest.TestCase):
+    def test_look_survives_a_restart(self):
+        with tempfile.TemporaryDirectory() as folder:
+            look = {**character.DEFAULT, "animal": "penguin", "topColor": "white"}
+            saved = dict(look)
+            settings = Settings(folder)
+            settings.set("character", look)
+            look["animal"] = "dog"  # the caller's own copy stays theirs
+            self.assertEqual(settings["character"], saved)
+            self.assertEqual(Settings(folder)["character"], saved)
+
+    def test_damaged_look_falls_back_alone(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for bad in (None, "fox", [], {}, {**character.DEFAULT, "animal": "cow"}, {**character.DEFAULT, "top": []}):
+                Path(folder, "settings.json").write_text(json.dumps({"volume": 20, "character": bad}))
+                settings = Settings(folder)
+                self.assertEqual((settings["character"], settings["volume"]), (character.DEFAULT, 20), bad)
+            with self.assertRaises(ValueError):
+                settings.set("character", {"animal": "bear"})
+
+    def test_settings_page_swatches_match_the_drawings(self):
+        script = (Path(__file__).parent.parent / "potty" / "web" / "app.js").read_text("utf-8")
+        table = re.search(r"const COLORS = \{(.*?)\}", script).group(1)
+        self.assertEqual(dict(re.findall(r"(\w+): '(#\w+)'", table)), character.COLORS)
 
 
 if __name__ == "__main__":

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Little Fox</title>
+<title>Kid Screen</title>
 <link rel="icon" href="/icon.svg">
 <style>
 *{box-sizing:border-box}
@@ -30,19 +30,18 @@ h1 small{display:block;font-size:.72em;font-weight:600;color:#1d5fa3}
 </style>
 </head>
 <body class="off">
-<div class="stage"><svg id="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle id="arc" cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="100"/></svg><img id="fox" src="/fox-wait.svg" alt="Little Fox"></div>
+<div class="stage"><svg id="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle id="arc" cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="100"/></svg><img id="character" alt=""></div>
 <h1 id="words"></h1>
 <button id="close" aria-label="Close / Cerrar" title="Close / Cerrar (Esc)">✕</button>
 <p id="lost" hidden>Lost connection to the computer / Sin conexión con la computadora</p>
 <script src="/live.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-['go', 'yay'].forEach(name => new Image().src = `/fox-${name}.svg`);
 let cheering = 0;
+const picture = () => showCharacter($('character'), ['go', 'yay'].includes(document.body.className) ? document.body.className : 'wait', state.character);
 function show(mode) {
   document.body.className = mode;
-  const src = `/fox-${mode === 'go' || mode === 'yay' ? mode : 'wait'}.svg`;
-  if (!$('fox').src.endsWith(src)) $('fox').src = src;
+  picture();
   const words = {go: ['Potty time!', '¡Hora de ir al baño!'], yay: ['I did it!', '¡Lo logré!']}[mode] || ['', ''];
   const small = document.createElement('small');
   small.textContent = words[1];
@@ -61,7 +60,7 @@ stateListeners.push((now, before) => {
     clearTimeout(cheering);
     cheering = setTimeout(() => { cheering = 0; show(mode()); }, 9000);
   }
-  if (document.body.className !== mode()) show(mode());
+  if (document.body.className !== mode()) show(mode()); else picture();
 });
 setInterval(() => { if (state) $('arc').style.strokeDashoffset = 100 - 100 * secondsLeft() / state.total; }, 200);
 connect(online => $('lost').hidden = online);

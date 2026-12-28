@@ -63,6 +63,7 @@ The desktop app holds the only real timer. Phones display it and send commands, 
 | GET | `/api/events` | Live updates |
 | GET | `/api/qr.svg` | QR code of the remote control page |
 | GET | `/api/sound` | Current alarm sound |
+| GET | `/character/{pose}.svg` | The character (`wait`, `go` or `yay`) in the saved look, or in the complete look given in the query |
 | POST | `/api/start`, `/api/stop`, `/api/restart` | Control the timer |
 | POST | `/api/time` | Set the time in minutes |
 | POST | `/api/snooze`, `/api/done` | Respond to the alarm |
@@ -70,17 +71,17 @@ The desktop app holds the only real timer. Phones display it and send commands, 
 | GET, POST | `/api/log` | Read or add potty log entries |
 | DELETE | `/api/log/{id}` | Undo an entry |
 
-## 5. Little Fox kid screen
+## 5. Kid screen
 
 - Full screen, on the desktop or on a tablet through the browser.
-- Little Fox from the story, with a circle that shrinks as time passes. No numbers to read.
-- When time is up, Little Fox does the "I need to go potty!" pose with "Potty time! / ¡Hora de ir al baño!"
-- After We went!, Little Fox celebrates with stars.
+- The chosen character (Little Fox from the story until it is changed), with a circle that shrinks as time passes. No numbers to read.
+- When time is up, the character does the "I need to go potty!" pose with "Potty time! / ¡Hora de ir al baño!"
+- After We went!, the character celebrates with stars.
 - No controls on this screen that a child could press by accident.
 
 ### On a Google Nest Hub
 
-- Little Fox and the countdown, with Stop and Restart. When it rings: "We went!", then pee, poop, both or nothing yet.
+- The character and the countdown, with Stop and Restart. When it rings: "We went!", then pee, poop, both or nothing yet.
 - Quick buttons: 15, 30, 45 and 60 minutes. While it rings, they answer the alarm and start the new time at once.
 - A small corner button shows the QR code for the phone controls. It closes with a tap, after a minute, or when it rings.
 - Rings from the page after one tap on the Hub; otherwise the alarm is cast like music and the page returns afterwards.
@@ -88,6 +89,17 @@ The desktop app holds the only real timer. Phones display it and send commands, 
 - **Show on Nest Hub** on the Timer tab, on the computer and phones, once a Hub is chosen and turned on. It brings the
   page back at once and asks for a second tap before replacing something else. Choosing the Hub stays on the computer.
 - Settings say what is happening, including when the Hub needs a restart. Closing the app clears the Hub.
+
+### Character personalization
+
+In the computer's Settings, with a preview of the three poses:
+
+- Fox, bear, bunny, penguin, dog or cat, as a girl or a boy.
+- T-shirt, shirt, short dress or long dress. Pants, shorts or skirt when not wearing a dress.
+- On the head: nothing, hair bow, baseball cap, hat or headband. Glasses and a bow can be added.
+- 8 colours for each piece.
+- Every tap is saved, remembered after the app is closed, and shown at once on every screen.
+- All characters share the same drawing style. The app's own icon stays a fox.
 
 ## 6. Potty log and stars
 

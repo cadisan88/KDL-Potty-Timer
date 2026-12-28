@@ -79,7 +79,8 @@ class Desktop:
         return {"volume": s["volume"], "sound": s["sound"], "fileName": s["fileName"],
                 "hasVoice": sounds.has("voice"), "hasFile": sounds.has("file"), "remote": s["remote"],
                 "awake": s["awake"], "autostart": autostart(), "port": s["port"], "activePort": self.port,
-                "url": self.url(), "nestOn": s["nestOn"], "nestId": s["nestId"], "nestName": s["nestName"]}
+                "url": self.url(), "nestOn": s["nestOn"], "nestId": s["nestId"], "nestName": s["nestName"],
+                "character": s["character"]}
 
     def change(self, data):
         for key, value in data.items():
@@ -93,7 +94,7 @@ class Desktop:
                 self.core.settings.set(key, value)
                 if key != "nestName":
                     self.nest.show_now()
-            elif key in ("remote", "awake", "port"):
+            elif key in ("remote", "awake", "port", "character"):
                 self.core.settings.set(key, value)
             else:
                 raise ValueError(f"unknown setting {key}")
@@ -132,7 +133,7 @@ class Desktop:
     def kid_screen(self, visible):
         with self._kid_lock:  # a double click must not open two
             if visible and not self.kid:
-                kid = webview.create_window("Little Fox", f"http://127.0.0.1:{self.port}/kid", fullscreen=True,
+                kid = webview.create_window("Kid Screen", f"http://127.0.0.1:{self.port}/kid", fullscreen=True,
                                             background_color="#FFF0C2")
                 self._set_kid(kid)
                 kid.events.closed += lambda: self._kid_closed(kid)

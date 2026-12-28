@@ -13,10 +13,14 @@ const TEXT = {
     fileBad:'That file could not be played. Try an MP3, WAV or M4A file.',fileOk:'Saved. This file is now the alarm.',
     phones:'Phones and tablets',allowPhones:'Allow control from devices on my WiFi',phoneHelp:'Scan with a phone on the same WiFi. If Windows asks, allow access on private networks.',
     devices:'Connected devices: ',port:'Port',portSaved:'Saved. Close and reopen the app to use the new port.',
-    nestHelp:'Shows Little Fox, the countdown and big buttons on your Nest Hub. Tap its screen once after it opens, so the alarm can play there.',nestFind:'Find',nestFinding:'Looking…',nestNone:'No Nest Hub found',nestPick:'Choose a Nest Hub',nestOn:'Show the Kid Screen on it',nestShow:'Show on Nest Hub',nestShown:'✓ On the Nest Hub',nestOpening:'Opening…',nestReplace:'Replace what’s playing?',
+    nestHelp:'Shows your character, the countdown and big buttons on your Nest Hub. Tap its screen once after it opens, so the alarm can play there.',nestFind:'Find',nestFinding:'Looking…',nestNone:'No Nest Hub found',nestPick:'Choose a Nest Hub',nestOn:'Show the Kid Screen on it',nestShow:'Show on Nest Hub',nestShown:'✓ On the Nest Hub',nestOpening:'Opening…',nestReplace:'Replace what’s playing?',
     nest:{off:'',remoteOff:'Turn on “Allow control from devices on my WiFi” first.',connecting:'Connecting…',opening:'Opening the Kid Screen…',showing:'✓ On the Nest Hub now',alarm:'The alarm is ringing on the Nest Hub',busy:'The Nest Hub is busy with something else. The Kid Screen will come back when it is free.',waiting:'The Kid Screen will be back on the Nest Hub in a moment.',
       missing:'The Nest Hub isn’t answering. Is it on, and on this WiFi? Trying again every minute.',stuck:'The Nest Hub isn’t taking commands. Reboot it in the Google Home app, or unplug it for 10 seconds. Trying again every minute.',unreachable:'The Nest Hub couldn’t open the page from this computer. Check that Windows Firewall allows KDL Potty Timer, then try again.',error:'Something went wrong with the Nest Hub. Trying again in a minute.'},
     computer:'This computer',awake:'Keep the computer awake while the timer runs',autostart:'Open when Windows starts',openLog:'Open the problem log folder',tray:'“Minimize to tray” and the window’s X keep the timer running next to the Windows clock. Click the fox icon there to come back. “Close app” stops everything.',toTray:'Minimize to tray',quit:'Close app',quitAsk:'Close the app?',quitNote:'The timer will stop, and it will not ring on this computer or on phones.',quitNo:'Keep it open',
+    character:'Character',look:{animal:'Animal',fox:'Fox',bear:'Bear',bunny:'Bunny',penguin:'Penguin',dog:'Dog',cat:'Cat',gender:'Girl or boy',girl:'Girl',boy:'Boy',
+      top:'Clothes',tshirt:'T-shirt',shirt:'Shirt',shortdress:'Short dress',longdress:'Long dress',bottom:'Bottom',pants:'Pants',shorts:'Shorts',skirt:'Skirt',
+      head:'On the head',none:'Nothing',hairbow:'Hair bow',cap:'Baseball cap',hat:'Hat',headband:'Headband',glasses:'Glasses',bow:'Bow',color:'color',
+      teal:'Teal',blue:'Blue',purple:'Purple',pink:'Pink',red:'Red',yellow:'Yellow',green:'Green',white:'White'},
     failed:'That did not work. Try again.',ago:' ago',h:' h ',m:' min',
     blocks:['6–9 am','9 am–12','12–3 pm','3–6 pm','6–9 pm','Night']},
   es: {timer:'Reloj',log:'Registro',settings:'Ajustes',offline:'Se perdió la conexión con la computadora. Intentando de nuevo…',soundOn:'🔊 Toca para activar el sonido en este dispositivo',
@@ -33,10 +37,14 @@ const TEXT = {
     fileBad:'No se pudo reproducir ese archivo. Prueba con MP3, WAV o M4A.',fileOk:'Guardado. Este archivo es ahora la alarma.',
     phones:'Teléfonos y tabletas',allowPhones:'Permitir el control desde dispositivos en mi WiFi',phoneHelp:'Escanea con un teléfono en el mismo WiFi. Si Windows pregunta, permite el acceso en redes privadas.',
     devices:'Dispositivos conectados: ',port:'Puerto',portSaved:'Guardado. Cierra y abre la aplicación para usar el nuevo puerto.',
-    nestHelp:'Muestra al zorrito, la cuenta y botones grandes en tu Nest Hub. Toca su pantalla una vez cuando se abra, para que la alarma pueda sonar ahí.',nestFind:'Buscar',nestFinding:'Buscando…',nestNone:'No se encontró ningún Nest Hub',nestPick:'Elige un Nest Hub',nestOn:'Mostrar ahí la pantalla infantil',nestShow:'Mostrar en el Nest Hub',nestShown:'✓ En el Nest Hub',nestOpening:'Abriendo…',nestReplace:'¿Reemplazar lo que suena?',
+    nestHelp:'Muestra a tu personaje, la cuenta y botones grandes en tu Nest Hub. Toca su pantalla una vez cuando se abra, para que la alarma pueda sonar ahí.',nestFind:'Buscar',nestFinding:'Buscando…',nestNone:'No se encontró ningún Nest Hub',nestPick:'Elige un Nest Hub',nestOn:'Mostrar ahí la pantalla infantil',nestShow:'Mostrar en el Nest Hub',nestShown:'✓ En el Nest Hub',nestOpening:'Abriendo…',nestReplace:'¿Reemplazar lo que suena?',
     nest:{off:'',remoteOff:'Primero activa «Permitir control desde dispositivos de mi WiFi».',connecting:'Conectando…',opening:'Abriendo la pantalla infantil…',showing:'✓ Ya está en el Nest Hub',alarm:'La alarma está sonando en el Nest Hub',busy:'El Nest Hub está ocupado con otra cosa. La pantalla infantil volverá cuando esté libre.',waiting:'La pantalla infantil volverá al Nest Hub en un momento.',
       missing:'El Nest Hub no responde. ¿Está encendido y en este WiFi? Se intenta de nuevo cada minuto.',stuck:'El Nest Hub no acepta órdenes. Reinícialo en la app Google Home o desconéctalo 10 segundos. Se intenta de nuevo cada minuto.',unreachable:'El Nest Hub no pudo abrir la página de esta computadora. Revisa que el Firewall de Windows permita KDL Potty Timer e intenta de nuevo.',error:'Algo falló con el Nest Hub. Se intenta de nuevo en un minuto.'},
     computer:'Esta computadora',awake:'Mantener la computadora despierta mientras corre el reloj',autostart:'Abrir al iniciar Windows',openLog:'Abrir la carpeta del registro de problemas',tray:'«Minimizar a la bandeja» y la X de la ventana dejan el reloj funcionando junto a la hora de Windows. Haz clic en el zorrito para volver. «Cerrar la app» detiene todo.',toTray:'Minimizar a la bandeja',quit:'Cerrar la app',quitAsk:'¿Cerrar la app?',quitNote:'El reloj se detendrá y no sonará en esta computadora ni en los teléfonos.',quitNo:'Dejarla abierta',
+    character:'Personaje',look:{animal:'Animal',fox:'Zorro',bear:'Oso',bunny:'Conejo',penguin:'Pingüino',dog:'Perro',cat:'Gato',gender:'Niña o niño',girl:'Niña',boy:'Niño',
+      top:'Ropa',tshirt:'Camiseta',shirt:'Camisa',shortdress:'Vestido corto',longdress:'Vestido largo',bottom:'Parte de abajo',pants:'Pantalón',shorts:'Shorts',skirt:'Falda',
+      head:'En la cabeza',none:'Nada',hairbow:'Moño de pelo',cap:'Gorra',hat:'Sombrero',headband:'Diadema',glasses:'Lentes',bow:'Moño',color:'color',
+      teal:'Turquesa',blue:'Azul',purple:'Morado',pink:'Rosa',red:'Rojo',yellow:'Amarillo',green:'Verde',white:'Blanco'},
     failed:'No funcionó. Intenta de nuevo.',ago:'',h:' h ',m:' min',
     blocks:['6–9 am','9 am–12','12–3 pm','3–6 pm','6–9 pm','Noche']}};
 const QUICK = [15, 30, 45, 60], KINDS = ['pee', 'poop', 'both', 'nothing', 'accident'], GOOD = ['pee', 'poop', 'both'];
@@ -80,6 +88,7 @@ function showState(now, before) {
   $('startStop').textContent = t(running ? 'stop' : full ? 'start' : 'resume');
   if (document.activeElement !== $('minutes')) $('minutes').value = now.minutes;
   $('quick').childNodes.forEach(b => b.setAttribute('aria-pressed', b.value == now.minutes));
+  showCharacter($('character'), 'go', now.character);
   $('alarm').hidden = now.status !== 'ringing';
   if (now.status === 'ringing') { $('logDialog').close(); $('clearDialog').close(); if (before?.status !== 'ringing') $('alarmDone').focus(); }
   document.querySelector('[data-tab=settings]').hidden = $('logTools').hidden = $('appButtons').hidden = !now.local;
@@ -206,9 +215,95 @@ function buildKinds() {
 }
 const went = act(async () => { await command('done'); $('logDialog').showModal(); });
 
+// ---- Character (desktop only) ---------------------------------------------
+// The colours of character.COLORS; a test keeps the two equal.
+const COLORS = {teal: '#2FA7A0', blue: '#3D7CC9', purple: '#6A3FA6', pink: '#EC5A94', red: '#D8433B', yellow: '#F2B632', green: '#4F9E4A', white: '#FFF8EE'};
+// One entry per group of choices. `color` names the look's key for the colour row under it.
+const CHOICES = [
+  {key: 'animal', options: ['fox', 'bear', 'bunny', 'penguin', 'dog', 'cat'], pictures: true},
+  {key: 'gender', options: ['girl', 'boy']},
+  {key: 'top', options: ['tshirt', 'shirt', 'shortdress', 'longdress'], color: 'topColor'},
+  {key: 'bottom', options: ['pants', 'shorts', 'skirt'], color: 'bottomColor'},
+  {key: 'head', options: ['none', 'hairbow', 'cap', 'hat', 'headband'], color: 'headColor'},
+  {key: 'glasses', options: ['glasses'], toggle: true, color: 'glassesColor'},
+  {key: 'bow', options: ['bow'], toggle: true, color: 'bowColor'}];
+// `look` is what is shown and wanted, `savedLook` what the app has stored. `edits` counts taps and completed saves.
+let look = null, savedLook = null, saving = false, edits = 0;
+const lookLabels = [], lookUpdates = [];
+
+function buildLook() {
+  const make = (tag, className, parent) => { const el = document.createElement(tag); el.className = className; parent.append(el); return el; };
+  const button = (parent, className, key, value) => {
+    const b = make('button', className, parent);
+    b.type = 'button';
+    b.onclick = () => choose(key, look?.[key] === value && (key === 'glasses' || key === 'bow') ? 'none' : value);
+    lookUpdates.push(() => b.setAttribute('aria-pressed', look[key] === value));
+    return b;
+  };
+  CHOICES.forEach(({key, options, color, pictures, toggle}) => {
+    const box = make('div', 'choice', $('lookCard'));
+    box.id = 'choose-' + key;
+    if (!toggle) { const title = make('h3', '', box); lookLabels.push(() => title.textContent = t('look')[key]); }
+    const group = make('div', 'options ' + key, box);
+    group.setAttribute('role', 'group');
+    lookLabels.push(() => group.setAttribute('aria-label', t('look')[key]));
+    options.forEach(value => {
+      const b = button(group, toggle ? 'toggle' : pictures ? 'animal' : '', key, value);
+      if (pictures) {
+        const img = make('img', '', b);
+        img.alt = '';
+        lookUpdates.push(() => showCharacter(img, 'wait', {...look, [key]: value}));
+      }
+      const name = make('span', '', b);
+      lookLabels.push(() => name.textContent = t('look')[value]);
+    });
+    if (!color) return;
+    const row = make('div', 'swatches', box);
+    row.setAttribute('role', 'group');
+    lookLabels.push(() => row.setAttribute('aria-label', t('look')[key] + ': ' + t('look').color));
+    Object.entries(COLORS).forEach(([value, hex]) => {
+      const b = button(row, 'swatch ' + value, color, value);
+      b.style.setProperty('--swatch', hex);
+      lookLabels.push(() => b.title = b.ariaLabel = t('look')[value]);
+    });
+    lookUpdates.push(() => row.hidden = look[key] === 'none');
+  });
+  lookUpdates.push(() => $('choose-bottom').hidden = look.top.endsWith('dress'));
+  lookUpdates.push(() => ['wait', 'go', 'yay'].forEach((pose, i) => showCharacter(document.querySelectorAll('.preview img')[i], pose, look)));
+}
+const showLook = () => { if (look) lookUpdates.forEach(update => update()); };
+
+function choose(key, value) {
+  if (!look || look[key] === value) return;
+  look = {...look, [key]: value};
+  edits++;
+  showLook();
+  saveLook();
+}
+// Saves go one after another, each with the whole latest look, so quick taps cannot overtake each other.
+async function saveLook() {
+  if (saving) return;  // the loop already running will send the newest look
+  saving = true;
+  try {
+    while (look !== savedLook) {
+      const sending = look;
+      await api('settings', {character: sending});
+      savedLook = sending;
+      edits++;
+    }
+  } catch {
+    look = savedLook;
+    showLook();
+    toast(t('failed'));
+  } finally { saving = false; }
+}
+
 // ---- Settings (desktop only) ------------------------------------------------
 async function loadSettings() {
+  const editsBefore = edits;
   settings = await api('settings');
+  // An answer from before the latest tap or save must not bring back the older look.
+  if (!saving && edits === editsBefore) { look = savedLook = settings.character; showLook(); }
   document.querySelectorAll('[name=sound]').forEach(r => { r.checked = r.value === settings.sound; r.disabled = r.value === 'voice' ? !settings.hasVoice : r.value === 'file' && !settings.hasFile; });
   document.querySelectorAll('[data-setting]').forEach(c => c.checked = settings[c.dataset.setting]);
   $('fileName').textContent = t('soundFile') + (settings.fileName ? ': ' + settings.fileName : '');
@@ -335,6 +430,7 @@ function setLanguage(next) {
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
   $('lang').textContent = lang === 'en' ? 'Español' : 'English';
   buildKinds(); showLog();
+  lookLabels.forEach(label => label());
   if (recording !== 'now') showRecorder(recording);
   if (settings) loadSettings();
   if (state) showState(state, state);
@@ -342,6 +438,7 @@ function setLanguage(next) {
 $('lang').onclick = () => setLanguage(lang === 'en' ? 'es' : 'en');
 
 stateListeners.push(showState);
+buildLook();
 setLanguage(lang);
 connect(online => $('offline').hidden = online);
 setInterval(draw, 200);

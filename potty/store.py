@@ -7,9 +7,12 @@ import time
 import uuid
 from pathlib import Path
 
+from . import character
+
 KINDS = ("pee", "poop", "both", "nothing", "accident")
 DEFAULTS = {"minutes": 30, "volume": 80, "sound": "default", "fileName": "", "port": 8765,
-            "remote": True, "awake": True, "nestOn": False, "nestId": "", "nestName": ""}
+            "remote": True, "awake": True, "nestOn": False, "nestId": "", "nestName": "",
+            "character": character.DEFAULT}
 
 
 def data_dir():
@@ -25,6 +28,8 @@ def _valid(key, value):
         return isinstance(value, bool)
     if key == "sound":
         return value in ("default", "voice", "file")
+    if key == "character":
+        return character.valid(value)
     if key in ("fileName", "nestName"):
         return isinstance(value, str)
     if key == "nestId":
@@ -40,7 +45,7 @@ class Settings:
     def __init__(self, folder):
         self._path = Path(folder) / "settings.json"
         self._lock = threading.Lock()
-        self._data = dict(DEFAULTS)
+        self._data = dict(DEFAULTS, character=dict(character.DEFAULT))  # never share the default itself
         try:
             saved = json.loads(self._path.read_text("utf-8"))
             self._data.update({k: v for k, v in saved.items() if k in DEFAULTS and _valid(k, v)})
@@ -54,7 +59,7 @@ class Settings:
         if key not in DEFAULTS or not _valid(key, value):
             raise ValueError(f"invalid value for {key}")
         with self._lock:
-            self._data[key] = value
+            self._data[key] = dict(value) if key == "character" else value
             temp = self._path.with_suffix(".tmp")
             temp.write_text(json.dumps(self._data, indent=2), "utf-8")
             os.replace(temp, self._path)
